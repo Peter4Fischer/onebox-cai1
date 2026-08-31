@@ -1,0 +1,15 @@
+# Secrets
+d365fo-mcp/.env
+
+# Python-Virtualenv
+d365fo-mcp/.venv/
+__pycache__/
+
+# Generierter Quellcode-Index (via build_index.py reproduzierbar)
+d365-source-index/index.sqlite
+
+# Grosse Binaries (>100 MB, GitHub-Limit)
+wma/*.msixbundle
+
+# Claude Code lokal
+.claude/settings.local.json

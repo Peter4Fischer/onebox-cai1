@@ -1,0 +1,13 @@
+{
+  "ConnectionList": [
+    {
+      "ConnectionName": "<MANDANT>",
+      "ActiveDirectoryResource": "https://<onebox-name>.cloud.onebox.dynamics.com",
+      "Company": "<MANDANT>",
+      "IsEditable": true,
+      "IsDefaultConnection": true,
+      "ConnectionType": "UsernamePassword",
+      "AuthCloud": "AzureGlobal"
+    }
+  ]
+}

@@ -1,0 +1,1116 @@
+<meta charset="utf-8">
+<title>Mandant CAI1</title>
+
+<style>
+  :root {
+    --ground:      #F3F6F7;
+    --surface:     #FFFFFF;
+    --surface-alt: #EAF0F1;
+    --ink:         #16232B;
+    --ink-soft:    #4C5F69;
+    --ink-faint:   #7A8C95;
+    --rule:        #D3DDE1;
+    --rule-strong: #B4C4CA;
+    --accent:      #0B5D5A;
+    --accent-soft: #E0EEED;
+    --ok:          #2C6E49;
+    --ok-soft:     #E3F0E7;
+    --open:        #8A5A00;
+    --open-soft:   #FAF0DA;
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 68ch;
+    --step-0: 1rem;
+    --step-1: 1.15rem;
+    --step-2: 1.42rem;
+    --step-3: 1.85rem;
+    --step-4: 2.6rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0F171B;
+      --surface:     #151F25;
+      --surface-alt: #1B282E;
+      --ink:         #E5ECEF;
+      --ink-soft:    #A0B2BA;
+      --ink-faint:   #74868F;
+      --rule:        #26353C;
+      --rule-strong: #35474F;
+      --accent:      #5FC9BE;
+      --accent-soft: #14302E;
+      --ok:          #6DBF8C;
+      --ok-soft:     #16281D;
+      --open:        #D9A441;
+      --open-soft:   #2A2314;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #0F171B;
+    --surface:     #151F25;
+    --surface-alt: #1B282E;
+    --ink:         #E5ECEF;
+    --ink-soft:    #A0B2BA;
+    --ink-faint:   #74868F;
+    --rule:        #26353C;
+    --rule-strong: #35474F;
+    --accent:      #5FC9BE;
+    --accent-soft: #14302E;
+    --ok:          #6DBF8C;
+    --ok-soft:     #16281D;
+    --open:        #D9A441;
+    --open-soft:   #2A2314;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 1.5rem 6rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 78rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .prose { max-width: var(--measure); }
+
+  /* ---------- Kopf ---------- */
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 4rem 0 2rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: var(--step-4);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .standfirst {
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    margin: 0;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1.25rem 2rem;
+    margin: 0;
+    padding: 1rem 0 0;
+  }
+  .facts div { display: flex; flex-direction: column; gap: 0.15rem; }
+  .facts dt {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .facts dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  /* ---------- Abschnitte ---------- */
+
+  section { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-size: var(--step-1);
+    font-weight: 650;
+    line-height: 1.3;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  p { margin: 0; }
+  .prose p + p { margin-top: 0.9rem; }
+
+  /* ---------- Statuskarten ---------- */
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .card-ok    { border-top: 3px solid var(--ok); }
+  .card-part  { border-top: 3px solid var(--open); }
+  .card-note  { border-top: 3px solid var(--accent); }
+
+  .card h3 { font-size: var(--step-0); }
+  .card p { font-size: 0.92rem; color: var(--ink-soft); }
+
+  .chip {
+    align-self: flex-start;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+  .chip-ok   { background: var(--ok-soft);   color: var(--ok); }
+  .chip-open { background: var(--open-soft); color: var(--open); }
+  .chip-info { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---------- Tabellen ---------- */
+
+  .scroll {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.62rem 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  thead th {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  td.num, th.num { font-variant-numeric: tabular-nums; }
+
+  code, .k {
+    font-family: var(--mono);
+    font-size: 0.87em;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-alt);
+    padding: 0.08em 0.34em;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  td code, td .k { background: none; padding: 0; }
+
+  .klasse {
+    font-family: var(--mono);
+    font-weight: 650;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Offene Punkte ---------- */
+
+  .items { display: flex; flex-direction: column; gap: 0.9rem; }
+
+  .item {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--open);
+    border-radius: 3px;
+    padding: 1.1rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .item-minor { border-left-color: var(--rule-strong); }
+
+  .item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem 0.9rem;
+  }
+  .item-head h3 { font-size: var(--step-0); }
+  .item p { font-size: 0.92rem; color: var(--ink-soft); max-width: var(--measure); }
+  .item .why {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    border-top: 1px dashed var(--rule);
+    padding-top: 0.5rem;
+  }
+
+  /* ---------- Stolpersteine ---------- */
+
+  .traps { display: flex; flex-direction: column; gap: 0; }
+
+  .trap {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .trap:last-child { border-bottom: none; }
+
+  .trap-n {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.15rem;
+  }
+  .trap-body { display: flex; flex-direction: column; gap: 0.45rem; }
+  .trap-body h3 { font-size: var(--step-0); }
+  .trap-body p { font-size: 0.92rem; color: var(--ink-soft); max-width: var(--measure); }
+
+  /* ---------- Beweis-Block ---------- */
+
+  .proof {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 1.5rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .proof h3 { color: var(--accent); }
+  .proof-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem 2rem;
+    margin: 0;
+  }
+  .proof-rows div { display: flex; flex-direction: column; gap: 0.1rem; }
+  .proof-rows dt {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .proof-rows dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  li { font-size: 0.94rem; color: var(--ink-soft); }
+  li::marker { color: var(--accent); }
+
+  footer {
+    border-top: 1px solid var(--rule-strong);
+    padding-top: 1.25rem;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    max-width: var(--measure);
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  @media (max-width: 40rem) {
+    :root { --step-4: 2rem; --step-3: 1.55rem; }
+    body { padding: 0 1rem 4rem; }
+    .trap { grid-template-columns: 1.9rem 1fr; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Übergabe · Dynamics 365 F&amp;O</p>
+    <h1>Mandant CAI1</h1>
+    <p class="standfirst">Deutscher Produktionsmandant auf einem neu angelegten SKR04-Kontenrahmen. Die Finanzbuchhaltung ist durch eine gebuchte Probebuchung verifiziert; die Logistik- und Produktionsseite braucht noch Handarbeit in der Oberfläche.</p>
+    <dl class="facts">
+      <div><dt>Umgebung</dt><dd>usnconeboxax1aos<br>.cloud.onebox.dynamics.com</dd></div>
+      <div><dt>Version</dt><dd>10.0.48 · Plattform 7.0.7996.43</dd></div>
+      <div><dt>Mandant</dt><dd>CAI1 · PartyNumber 000003855</dd></div>
+      <div><dt>Stand</dt><dd>19.08.2026</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <h2>Status auf einen Blick</h2>
+    <div class="status-grid">
+      <article class="card card-ok">
+        <span class="chip chip-ok">Einsatzbereit</span>
+        <h3>Finanzbuchhaltung</h3>
+        <p>Kontenrahmen, Ledger, Kontostruktur, Umsatzsteuer, Nummernkreise und Erfassungsnamen sind vollständig. Eine Probebuchung wurde erfolgreich gebucht.</p>
+      </article>
+      <article class="card card-ok">
+        <span class="chip chip-ok">Bestandsbuchung verprobt</span>
+        <h3>Logistik &amp; Produktion</h3>
+        <p>Standort, Lager, Kostengruppen, Artikelgruppen, Lagersteuerungsgruppen, Produktionsbuchungsprofil und Lagerbuchungsprofile sind eingerichtet. Ein Zugangsjournal wurde gebucht — die Lagerbuchungsprofile greifen. Produktionsstammdaten fehlen noch.</p>
+      </article>
+      <article class="card card-note">
+        <span class="chip chip-info">Hinweis</span>
+        <h3>Aufbauweg</h3>
+        <p>Die Einrichtung erfolgte über die OData-Schnittstelle. Drei Bausteine lässt diese Version ausschließlich über die Oberfläche zu — sie sind unten einzeln benannt.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Verifikation</h2>
+    <div class="proof">
+      <h3>Probebuchung gebucht</h3>
+      <p class="prose">Die Erfassung validiert die gesamte Kette: Kontenrahmen, Kontostruktur, offene Periode, Währung und Nummernkreise. Wäre eines dieser Elemente defekt, wäre bereits die Journalzeile abgewiesen worden.</p>
+      <dl class="proof-rows">
+        <div><dt>Journal</dt><dd>CAI1-000001</dd></div>
+        <div><dt>Beleg</dt><dd>SKB-000001</dd></div>
+        <div><dt>Buchung</dt><dd>1600 an 1800</dd></div>
+        <div><dt>Betrag</dt><dd>100,00 EUR</dd></div>
+        <div><dt>Datum</dt><dd>19.08.2026</dd></div>
+        <div><dt>Status</dt><dd>Gebucht</dd></div>
+      </dl>
+    </div>
+
+    <div class="proof">
+      <h3>Bestandszugang gebucht</h3>
+      <p class="prose">Der Zugang belegt die Logistikkette: Lagerbuchungsprofile, Lagersteuerungsgruppe, Nachverfolgungsnummergruppe und Chargennummernkreis. Das Sachkonto <code>1000</code> kam aus dem Lagerbuchungsprofil, nicht aus der Journalzeile — gesetzt war dort nur das Gegenkonto.</p>
+      <dl class="proof-rows">
+        <div><dt>Erfassung</dt><dd>CAI1-000002 · BEW</dd></div>
+        <div><dt>Beleg</dt><dd>CAI1-8000</dd></div>
+        <div><dt>Buchung</dt><dd>1000 an 9000</dd></div>
+        <div><dt>Betrag</dt><dd>4.000,00 EUR</dd></div>
+        <div><dt>Buchungstypen</dt><dd>InventReceipt / InventProfit</dd></div>
+        <div><dt>Artikel</dt><dd>CAI-ROH-001 · 500 kg</dd></div>
+        <div><dt>Charge</dt><dd>CHG-000002</dd></div>
+        <div><dt>Bestand</dt><dd>500 kg in PROD / ROH</dd></div>
+      </dl>
+    </div>
+
+    <div class="proof">
+      <h3>Vorkalkulation gerechnet</h3>
+      <p class="prose">Der Chargenauftrag über 500 kg belegt die Produktionskette in einem Zug: Rezepturskalierung, Arbeitsplanzeiten, Kostenkategoriepreise und Kalkulationsversion. Vorgegeben war nur die Menge — alles Weitere kam aus den Stammdaten.</p>
+      <dl class="proof-rows">
+        <div><dt>Auftrag</dt><dd>CAI1-000003 · 500 kg</dd></div>
+        <div><dt>Status</dt><dd>Kostenschätzung</dd></div>
+        <div><dt>Material</dt><dd>6,00 EUR / kg</dd></div>
+        <div><dt>Zeit</dt><dd>0,42 EUR / kg</dd></div>
+        <div><dt>Herstellkosten</dt><dd>6,42 EUR / kg</dd></div>
+        <div><dt>Auftragswert</dt><dd>3.210,00 EUR</dd></div>
+      </dl>
+      <p class="prose">Die geschätzten Verbrauchsmengen stehen auf 300 / 25 / 150 / 15 / 10 kg — exakt die halbierte Rezeptur. Die Zeitkosten teilen sich in 0,18 Rüsten, 0,06 Ansetzen und 0,18 Dispergieren je Kilogramm; das entspricht 90,00 EUR Rüstzeit und 120,00 EUR Prozesszeit auf den Auftrag. Bei einem 1.000-kg-Ansatz fällt der Stückkostensatz auf 6,33 EUR, weil sich dieselbe Reaktorreinigung auf die doppelte Menge verteilt.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Hauptbuch</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Einstellung</th><th>Wert</th><th>Anmerkung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Kontenrahmen</td><td><code>SKR04</code></td><td>Neu angelegt, 166 Hauptkonten</td></tr>
+          <tr><td>Buchungswährung</td><td><code>EUR</code></td><td>Berichtswährung ebenfalls EUR</td></tr>
+          <tr><td>Geschäftsjahr</td><td><code>Fiscal</code></td><td>Kalenderjahr, Perioden 2014–2031 erzeugt</td></tr>
+          <tr><td>Wechselkurstyp</td><td><code>Default</code></td><td>Budget: <code>Budget</code></td></tr>
+          <tr><td>Kontostruktur</td><td><code>SKR04 Produktion</code></td><td>Aktiv und zugewiesen</td></tr>
+          <tr><td>Kursdifferenz realisiert</td><td><code>7310</code> / <code>6890</code></td><td>Ertrag / Aufwand</td></tr>
+          <tr><td>Kursdifferenz unrealisiert</td><td><code>7311</code> / <code>6891</code></td><td>Ertrag / Aufwand</td></tr>
+          <tr><td>Kontostruktur-Segmente</td><td><code>MainAccount</code> · <code>CostCenter</code> · <code>BusinessUnit</code></td><td>Dimensionen optional (leer zulässig)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kontenrahmen SKR04</h2>
+    <p class="prose">Angelegt wurde ein praxisrelevanter Kernkontenrahmen, kein vollständiger DATEV-Export. Die Gliederung folgt der SKR04-Systematik, in der die führende Ziffer die Kontenklasse bezeichnet.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th class="num">Klasse</th><th>Inhalt</th><th>Ankerkonten</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="klasse">0</td><td>Anlagevermögen</td><td><code>0400</code> Maschinen · <code>0520</code> PKW · <code>0670</code> GWG</td></tr>
+          <tr><td class="klasse">1</td><td>Umlaufvermögen</td><td><code>1000</code> RHB · <code>1100</code> Unfertige · <code>1400</code> Forderungen · <code>1600</code> Kasse · <code>1800</code> Bank</td></tr>
+          <tr><td class="klasse">2</td><td>Eigenkapital</td><td><code>2000</code> Gezeichnetes Kapital · <code>2100</code> Jahresergebnis</td></tr>
+          <tr><td class="klasse">3</td><td>Fremdkapital</td><td><code>3300</code> Verbindlichkeiten L+L · <code>3806</code> USt 19 %</td></tr>
+          <tr><td class="klasse">4</td><td>Betriebliche Erträge</td><td><code>4000</code> Umsatzerlöse · <code>4800</code> Bestandsveränderungen</td></tr>
+          <tr><td class="klasse">5</td><td>Materialaufwand</td><td><code>5000</code> RHB-Aufwand · <code>5950</code> Herstellkosten</td></tr>
+          <tr><td class="klasse">6</td><td>Personal &amp; Betriebsaufwand</td><td><code>6030</code> Fertigungslöhne · <code>6220</code> Abschreibungen</td></tr>
+          <tr><td class="klasse">7</td><td>Finanzergebnis &amp; Steuern</td><td><code>7510</code> Zinsaufwand · <code>7620</code> Gewerbesteuer</td></tr>
+          <tr><td class="klasse">9</td><td>Vortragskonten</td><td><code>9000</code> Saldenvorträge Sachkonten</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Ergänzungen über den SKR04 hinaus</h3>
+    <p class="prose">Diese Konten kennt der klassische SKR04 nicht — sie wurden ergänzt, weil D365 sie funktional voraussetzt. Bei einem Abgleich mit einem DATEV-Kontenrahmen sind das die erwarteten Abweichungen.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th class="num">Konto</th><th>Bezeichnung</th><th>Grund</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num"><code>0199</code> <code>0299</code> <code>0499</code> <code>0699</code></td><td>Kumulierte Abschreibungen</td><td>Anlagenbuchhaltung erwartet indirekte Abschreibung</td></tr>
+          <tr><td class="num"><code>1290</code></td><td>Wareneingang nicht fakturiert</td><td>Verrechnung Wareneingang ohne Rechnung</td></tr>
+          <tr><td class="num"><code>3310</code></td><td>Wareneingangs-/Rechnungseingangsverrechnung</td><td>Zugangskonto im Kreditoren-Buchungsprofil</td></tr>
+          <tr><td class="num"><code>5910</code>–<code>5940</code></td><td>Material-, Lohn- und Gemeinkostenabweichung</td><td>Abweichungskonten der Produktionskalkulation</td></tr>
+          <tr><td class="num"><code>5950</code></td><td>Herstellkosten abgesetzter Erzeugnisse</td><td>Gegenkonto Bestandsabgang</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Umsatzsteuer</h2>
+    <p class="prose">Behörde <code>FA</code> (Finanzamt München), Abrechnungsperiode <code>USt-M</code> (monatlich), Buchungsgruppe <code>USTDE</code> mit Vorsteuer <code>1406</code>, Umsatzsteuer <code>3806</code>, Abrechnung <code>3820</code> sowie <code>1407</code>/<code>3818</code> für den innergemeinschaftlichen Erwerb.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Steuercode</th><th class="num">Satz</th><th>Steuergruppe</th><th>Artikelgruppe</th><th>Verwendung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>USt19</code></td><td class="num">19 %</td><td><code>AR-IN</code></td><td><code>VOLL</code></td><td>Ausgangsumsatz Inland</td></tr>
+          <tr><td><code>USt7</code></td><td class="num">7 %</td><td><code>AR-IN</code></td><td><code>ERM</code></td><td>Ausgangsumsatz ermäßigt</td></tr>
+          <tr><td><code>VSt19</code></td><td class="num">19 %</td><td><code>AP-IN</code></td><td><code>VOLL</code></td><td>Vorsteuer Inland</td></tr>
+          <tr><td><code>VSt7</code></td><td class="num">7 %</td><td><code>AP-IN</code></td><td><code>ERM</code></td><td>Vorsteuer ermäßigt</td></tr>
+          <tr><td><code>IGE19</code></td><td class="num">19 %</td><td><code>AP-EU</code></td><td><code>VOLL</code></td><td>Innergem. Erwerb, Reverse Charge</td></tr>
+          <tr><td><code>IGL</code></td><td class="num">0 %</td><td><code>AR-EU</code></td><td><code>VOLL</code> <code>ERM</code></td><td>Innergem. Lieferung, steuerfrei</td></tr>
+          <tr><td><code>AUSF</code></td><td class="num">0 %</td><td><code>AR-DRITT</code></td><td><code>VOLL</code> <code>ERM</code></td><td>Ausfuhr Drittland, steuerfrei</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose"><strong>Offen:</strong> Die Steuergruppe <code>AP-DRITT</code> (Kreditoren Drittland) ist angelegt, aber bewusst ohne Steuercode — Einfuhrumsatzsteuer wurde nicht modelliert.</p>
+  </section>
+
+  <section>
+    <h2>Stammdaten und Buchungsprofile</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Bereich</th><th>Schlüssel</th><th>Inhalt</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Debitorengruppen</td><td><code>IN</code> <code>EU</code> <code>DRITT</code></td><td>Mit vorbelegter Steuergruppe</td></tr>
+          <tr><td>Kreditorengruppen</td><td><code>IN</code> <code>EU</code> <code>DRITT</code></td><td>Mit vorbelegter Steuergruppe</td></tr>
+          <tr><td>Debitoren-Buchungsprofil</td><td><code>DEB</code></td><td>Sammelkonto <code>1400</code>, Ausgleich <code>1800</code></td></tr>
+          <tr><td>Kreditoren-Buchungsprofil</td><td><code>KRED</code></td><td>Sammelkonto <code>3300</code>, Ausgleich <code>1800</code>, Zugang <code>3310</code></td></tr>
+          <tr><td>Standort</td><td><code>PROD</code></td><td>Produktionsstandort München</td></tr>
+          <tr><td>Lager</td><td><code>ROH</code> <code>WIP</code> <code>FERT</code></td><td>Rohstoffe, Halbfabrikate, Fertigwaren</td></tr>
+          <tr><td>Kostengruppen</td><td><code>MAT</code> <code>LOHN</code> <code>GK</code> <code>FREMD</code></td><td>Material (Vorgabe), Fertigungslohn, Gemeinkosten, Fremdleistung</td></tr>
+          <tr><td>Berechnungsgruppe</td><td><code>KALK</code></td><td>Kalkulation Standard, Kostenpreis als Kalkulationsmethode. An allen zehn Artikeln zugewiesen — ohne sie bricht die Vorkalkulation ab</td></tr>
+          <tr><td>Nachkalkulationsversion</td><td><code>KALK-26</code></td><td>Geplante Kosten, mehrstufige Auflösung, Vorgabedatum 01.01.2026. Ohne Version gibt es keinen Ort für Kostenkategoriepreise</td></tr>
+          <tr><td>Kostenkategoriepreise</td><td><code>RUEST</code> 45,00 · <code>PROZESS</code> 60,00</td><td>EUR je Stunde, Standort <code>PROD</code>, ab 01.01.2026. Als ausstehende Preise angelegt — Aktivierung steht aus</td></tr>
+          <tr><td>Mitarbeiter</td><td><code>000838</code> Peter Fischer</td><td>Partynummer <code>000004005</code>, beschäftigt in CAI1 seit 21.08.2026, dem Benutzer <code>Admin</code> als Person zugeordnet. Genehmiger für Rezepturen und Arbeitspläne</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Testartikel</h3>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Artikel</th><th>Fertigungsart</th><th>Gruppen</th><th class="num">Haltbarkeit in Tagen</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>CAI-ROH-001</code><br>Epoxidharz Standard</td><td><code>None</code> — Zukaufteil</td><td>Artikel <code>ROH</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 365 · MHD 190 · Verfall 730</td></tr>
+          <tr><td><code>CAI-ROH-002</code><br>Reaktivverdünner BGE</td><td><code>None</code> — Zukaufteil</td><td>Artikel <code>ROH</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 365 · MHD 190 · Verfall 730</td></tr>
+          <tr><td><code>CAI-ROH-003</code><br>Quarzmehl Füllstoff</td><td><code>None</code> — Zukaufteil</td><td>Artikel <code>ROH</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 912 · MHD 365 · Verfall 1825</td></tr>
+          <tr><td><code>CAI-ROH-004</code><br>Pyrogene Kieselsäure</td><td><code>None</code> — Zukaufteil</td><td>Artikel <code>ROH</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 548 · MHD 365 · Verfall 1095</td></tr>
+          <tr><td><code>CAI-ROH-005</code><br>Farbpaste grau</td><td><code>None</code> — Zukaufteil</td><td>Artikel <code>ROH</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 365 · MHD 190 · Verfall 730</td></tr>
+          <tr><td><code>CAI-ROH-006</code><br>Polyamidoamin-Härter</td><td><code>None</code> — Zukaufteil</td><td>Artikel <code>ROH</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 365 · MHD 190 · Verfall 730</td></tr>
+          <tr><td><code>CAI-ROH-007</code><br>Beschleuniger Tertiäramin</td><td><code>None</code> — Zukaufteil</td><td>Artikel <code>ROH</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 548 · MHD 365 · Verfall 1095</td></tr>
+          <tr><td><code>CAI-SET-001</code><br>Klebstoff 2K Set 30 kg</td><td><code>BOM</code> — Stückliste, Einheit <code>ea</code></td><td>Artikel <code>FERT</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 180 · MHD 175 · Verfall 540</td></tr>
+          <tr><td><code>CAI-FERT-001</code><br>Klebstoff 2K Harz</td><td><code>Formula</code> — Prozessfertigung</td><td>Artikel <code>FERT</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 180 · MHD 175 · Verfall 540</td></tr>
+          <tr><td><code>CAI-FERT-002</code><br>Klebstoff 2K Härter</td><td><code>Formula</code> — Prozessfertigung</td><td>Artikel <code>FERT</code> · Produktion <code>PROD</code> · Charge <code>CHG</code></td><td class="num">Vorschau 180 · MHD 175 · Verfall 540</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Beide tragen <code>Batch-Phy</code> und <code>SiteWH</code>, Einheit kg. Vorschau und Verfall zählen ab Herstelldatum, das Mindesthaltbarkeitsfeld dagegen rückwärts ab Verfall — siehe Stolperstein 15. Beim Rohstoff liegt das MHD damit auf Tag 540, bei der Fertigware auf Tag 365. Die Werte sind plausible Annahmen für Epoxidsysteme und jederzeit anpassbar.</p>
+  </section>
+
+  <section>
+    <h2>Nummernkreise und Erfassungen</h2>
+    <p class="prose">Der Nummernkreis-Assistent wurde in der Oberfläche ausgeführt und erzeugte <strong>412 Nummernkreise</strong> im Format <code>CAI1-######</code>. Die vier Erfassungsnamen und ihre Belegnummernkreise wurden zusätzlich angelegt.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Erfassung</th><th>Typ</th><th>Belegnummernkreis</th><th>Format</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>SKB</code> Sachkontobeleg</td><td>Daily</td><td><code>CAI1_SKB</code></td><td><code>SKB-######</code></td></tr>
+          <tr><td><code>KRER</code> Kreditorenrechnung</td><td>VendInvoiceRegister</td><td><code>CAI1_KRE</code></td><td><code>KRE-######</code></td></tr>
+          <tr><td><code>DEBZ</code> Debitorenzahlung</td><td>CustPayment</td><td><code>CAI1_DZ</code></td><td><code>DZ-######</code></td></tr>
+          <tr><td><code>KREZ</code> Kreditorenzahlung</td><td>Payment</td><td><code>CAI1_KZ</code></td><td><code>KZ-######</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Für die Logistik kamen hinzu: der Nummernkreis <code>CAI1_CHG</code> „Chargennummer CAI1“ im Format <code>CHG-######</code>, die Nachverfolgungsnummergruppe <code>CHG</code> (nur Komponente <em>Nummernkreisnr.</em>, an beiden Testartikeln zugewiesen) und der Lagererfassungsname <code>BEW</code> „Bestandsbewegung“ vom Typ <em>Bewegung</em>.</p>
+  </section>
+
+  <section>
+    <h2>Formeln und Stücklisten</h2>
+    <p class="prose">Beide Komponenten des 2K-Systems haben eine eigene Formel. Die Formel-Entitäten sind für OData freigegeben: <code>ItemSpecificFormulaHeadersV3</code> legt Formel und Version in einem Aufruf an, <code>FormulaLinesV2</code> die Zeilen. Die Genehmigung verlangt einen gültigen Mitarbeiter, ohne Genehmigung lässt sich die Version nicht aktivieren. Genehmiger ist <code>000838</code> Peter Fischer.</p>
+    <h3>F-HARZ — Klebstoff 2K Harz</h3>
+    <p class="prose">Auf <code>CAI-FERT-001</code>, aktiv und genehmigt, Standort <code>PROD</code>, Chargengröße 1.000 kg bei 100 % Ausbeute.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th class="num">Zeile</th><th>Rohstoff</th><th class="num">Menge</th><th class="num">Anteil</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td><code>CAI-ROH-001</code> Epoxidharz</td><td class="num">600 kg</td><td class="num">60 %</td></tr>
+          <tr><td class="num">2</td><td><code>CAI-ROH-002</code> Reaktivverdünner</td><td class="num">50 kg</td><td class="num">5 %</td></tr>
+          <tr><td class="num">3</td><td><code>CAI-ROH-003</code> Quarzmehl</td><td class="num">300 kg</td><td class="num">30 %</td></tr>
+          <tr><td class="num">4</td><td><code>CAI-ROH-004</code> Pyrogene Kieselsäure</td><td class="num">30 kg</td><td class="num">3 %</td></tr>
+          <tr><td class="num">5</td><td><code>CAI-ROH-005</code> Farbpaste grau</td><td class="num">20 kg</td><td class="num">2 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>F-HAERTER — Klebstoff 2K Härter</h3>
+    <p class="prose">Auf <code>CAI-FERT-002</code>, aktiv und genehmigt, Standort <code>PROD</code>, Chargengröße 1.000 kg bei 100 % Ausbeute. Quarzmehl und Kieselsäure sind dieselben Rohstoffe wie im Harzansatz — Füllstoffe werden in beiden Komponenten eingesetzt.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th class="num">Zeile</th><th>Rohstoff</th><th class="num">Menge</th><th class="num">Anteil</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td><code>CAI-ROH-006</code> Polyamidoamin-Härter</td><td class="num">650 kg</td><td class="num">65 %</td></tr>
+          <tr><td class="num">2</td><td><code>CAI-ROH-007</code> Beschleuniger</td><td class="num">50 kg</td><td class="num">5 %</td></tr>
+          <tr><td class="num">3</td><td><code>CAI-ROH-003</code> Quarzmehl</td><td class="num">270 kg</td><td class="num">27 %</td></tr>
+          <tr><td class="num">4</td><td><code>CAI-ROH-004</code> Pyrogene Kieselsäure</td><td class="num">30 kg</td><td class="num">3 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Alle Zeilen beider Formeln sind skalierbar mit variablem Verbrauch, Entnahme aus <code>PROD</code> / <code>ROH</code>. Ein Chargenauftrag über 500 kg halbiert damit jede Position.</p>
+
+    <h3>B-SET-2K — das 2K-Gebinde</h3>
+    <p class="prose">Der Verkauf des 2K-Systems läuft über den Stücklistenartikel <code>CAI-SET-001</code> in der Einheit <code>ea</code>. Er führt beide Komponenten im Mischungsverhältnis 2:1 nach Gewicht zusammen — bei Epoxidsystemen mit Polyamidoamin-Härter der übliche Ansatz. Die Stückliste ist aktiv und genehmigt, Entnahme aus <code>PROD</code> / <code>FERT</code>.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th class="num">Position</th><th>Komponente</th><th class="num">Menge je Gebinde</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="num">1</td><td><code>CAI-FERT-001</code> Klebstoff 2K Harz</td><td class="num">20 kg</td></tr>
+          <tr><td class="num">2</td><td><code>CAI-FERT-002</code> Klebstoff 2K Härter</td><td class="num">10 kg</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die Stücklisten-Entitäten verhalten sich wie die Formel-Entitäten: <code>ItemSpecificBillOfMaterialsHeadersV3</code> legt Kopf und Version in einem Aufruf an, <code>BillOfMaterialsLinesV3</code> die Positionen. Auch hier verlangt die Genehmigung einen gültigen Mitarbeiter.</p>
+  </section>
+
+  <section>
+    <h2>Ressourcen</h2>
+    <p class="prose">Vier Maschinen für die Klebstoffproduktion. Die Rüstzeit trägt bei Klebstoffen die Reinigung zwischen zwei Ansätzen — sie steht als Vorgabe-Rüstzeit an der Ressource und geht damit in jede Arbeitsplanposition ein, die diese Ressource nutzt.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Ressource</th><th>Art</th><th class="num">Chargenkapazität</th><th class="num">Rüst- und Reinigungszeit</th><th>Planung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>REAK-01</code> Reaktor 1</td><td>Maschine</td><td class="num">2.000 kg</td><td class="num">2,0 Std.</td><td>Endliche Kapazität · Engpassressource</td></tr>
+          <tr><td><code>REAK-02</code> Reaktor 2</td><td>Maschine</td><td class="num">1.000 kg</td><td class="num">1,5 Std.</td><td>Endliche Kapazität</td></tr>
+          <tr><td><code>MISCH-01</code> Mischer 1</td><td>Maschine</td><td class="num">1.000 kg</td><td class="num">1,0 Std.</td><td>Endliche Kapazität</td></tr>
+          <tr><td><code>MISCH-02</code> Mischer 2</td><td>Maschine</td><td class="num">500 kg</td><td class="num">0,75 Std.</td><td>Endliche Kapazität</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die Zuordnung zu den Arbeitsplanvorgängen geschieht zweifach: <code>CostingOperationResourceId</code> für die Kalkulation, dazu ein Ressourcenbedarf je Vorgang für die Terminierung. Alle mit Wirkungsgrad 100 %. <code>REAK-01</code> ist als Engpassressource markiert. Die Ressourcen selbst laufen über <code>OperationsResources</code> über die Schnittstelle; Ressourcengruppe und Kalender müssen in der Oberfläche zugewiesen werden.</p>
+  </section>
+
+  <section>
+    <h2>Gefahrstoff</h2>
+    <p class="prose">Regelwerk <code>ADR</code> für den Straßentransport, dazu Güterklassen, Sparten, Verpackungsgruppen und UN-Nummern. Alle Gefahrstoff-Entitäten der <code>HMIM</code>-Familie sind für OData freigegeben — die Einstufung lief vollständig über die Schnittstelle.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Artikel</th><th class="num">Klasse</th><th>UN-Nummer</th><th class="num">VG</th><th>Versandbezeichnung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>CAI-ROH-001</code> Epoxidharz</td><td class="num">9</td><td><code>UN3082</code></td><td class="num">III</td><td>Umweltgefährdender Stoff, flüssig, n.a.g. · umweltgefährdend</td></tr>
+          <tr><td><code>CAI-ROH-002</code> Reaktivverdünner</td><td class="num">9</td><td><code>UN3082</code></td><td class="num">III</td><td>Umweltgefährdender Stoff, flüssig, n.a.g. · umweltgefährdend</td></tr>
+          <tr><td><code>CAI-ROH-006</code> Polyamidoamin-Härter</td><td class="num">8</td><td><code>UN2735</code></td><td class="num">III</td><td>Amine, flüssig, ätzend, n.a.g.</td></tr>
+          <tr><td><code>CAI-ROH-007</code> Beschleuniger</td><td class="num">8</td><td><code>UN2735</code></td><td class="num">III</td><td>Amine, flüssig, ätzend, n.a.g.</td></tr>
+          <tr><td><code>CAI-FERT-001</code> Harzkomponente</td><td class="num">9</td><td><code>UN3082</code></td><td class="num">III</td><td>Umweltgefährdender Stoff, flüssig, n.a.g. · umweltgefährdend</td></tr>
+          <tr><td><code>CAI-FERT-002</code> Härterkomponente</td><td class="num">8</td><td><code>UN2735</code></td><td class="num">III</td><td>Amine, flüssig, ätzend, n.a.g.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Quarzmehl, pyrogene Kieselsäure, Farbpaste und der Set-Artikel sind bewusst nicht eingestuft — die drei Füllstoffe sind kein Gefahrgut, beim Set trägt jede Komponente ihre eigene Einstufung. Die Einstufungen sind fachlich plausibel gewählt, aber kein Ersatz für ein echtes Sicherheitsdatenblatt.</p>
+  </section>
+
+  <section>
+    <h2>Chargenattribute</h2>
+    <p class="prose">Vier Attribute für die Qualitätsmerkmale von Klebstoffchargen, alle als Dezimalzahl mit Unter-, Optimal- und Obergrenze.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Attribut</th><th class="num">Minimum</th><th class="num">Optimal</th><th class="num">Maximum</th><th>Bei Verletzung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>VISK</code> Viskosität mPa·s bei 25 °C</td><td class="num">8.000</td><td class="num">12.000</td><td class="num">16.000</td><td>Nicht zulässig</td></tr>
+          <tr><td><code>FK</code> Festkörpergehalt %</td><td class="num">98,0</td><td class="num">99,5</td><td class="num">100,0</td><td>Nicht zulässig</td></tr>
+          <tr><td><code>DICHTE</code> Dichte g/cm³ bei 20 °C</td><td class="num">1,10</td><td class="num">1,15</td><td class="num">1,20</td><td>Warnung</td></tr>
+          <tr><td><code>PH</code> pH-Wert</td><td class="num">6,0</td><td class="num">9,0</td><td class="num">12,0</td><td>Warnung</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die Toleranzprüfung ist verprobt: Ein Viskositätswert von 25.000 wurde beim Schreiben abgewiesen — „Der Wert befindet sich außerhalb des zulässigen Bereichs“. Werte innerhalb der Grenzen gehen durch.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Charge</th><th class="num">Viskosität</th><th class="num">Festkörper</th><th class="num">Dichte</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>CHG-000003</code> Epoxidharz</td><td class="num">13.400</td><td class="num">98,8 %</td><td class="num">1,14</td></tr>
+          <tr><td><code>CHG-000004</code> Epoxidharz</td><td class="num">11.800</td><td class="num">99,2 %</td><td class="num">1,16</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Attributstamm und Chargenwerte laufen über <code>ItemBatchAttributes</code> und <code>ItemBatchAttributeValuesV2</code>. Die artikelspezifische Zuordnung mit eigenen Grenzwerten je Artikel ist dagegen eine DMF-Entität — bis dahin gelten die Vorgaben aus dem Attributstamm.</p>
+  </section>
+
+  <section>
+    <h2>Arbeitspläne</h2>
+    <p class="prose">Je Komponente ein Arbeitsplan mit zwei Vorgängen, beide aktiv und von <code>000838</code> Peter Fischer genehmigt, Standort <code>PROD</code>. Die Arbeitsplannummer steht unter Nummernkreiskontrolle und ist nicht frei wählbar — die Bedeutung trägt der Name.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Arbeitsplan</th><th>Erzeugnis</th><th class="num">Vorgang</th><th>Ablauf</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>CAI1-000003</code><br>Klebstoff 2K Harz</td><td><code>CAI-FERT-001</code></td><td class="num">10<br>20</td><td><code>ANSETZ</code> · <code>REAK-01</code> · 2,0 Std. rüsten, 1,0 Std. je 1.000 kg<br><code>DISPERG</code> · <code>REAK-01</code> · 3,0 Std. je 1.000 kg</td></tr>
+          <tr><td><code>CAI1-000004</code><br>Klebstoff 2K Härter</td><td><code>CAI-FERT-002</code></td><td class="num">10<br>20</td><td><code>ANSETZ</code> · <code>MISCH-01</code> · 1,0 Std. rüsten, 0,5 Std. je 1.000 kg<br><code>MISCHEN</code> · <code>MISCH-01</code> · 2,0 Std. je 1.000 kg</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Alle vier Vorgänge tragen die Arbeitsplangruppe <code>APG1</code>, die Kostenkategorien <code>RUEST</code> und <code>PROZESS</code>, Ressourcenbedarf 1 bei 100 % Auslastung, Arbeitsplantyp <em>Standard</em>. Die Rüstzeit ist die Reaktorreinigung zwischen zwei Ansätzen — ein Harzansatz über 1.000 kg dauert damit 2 Stunden Reinigung plus 4 Stunden Produktion.</p>
+  </section>
+
+  <section>
+    <h2>Chargenauftrag</h2>
+    <p class="prose">Der Chargenauftrag zieht alles zusammen, was einzeln aufgebaut wurde. <code>CAI1-000004</code> auf <code>CAI-FERT-001</code>, Standort <code>PROD</code>, Zugangslager <code>FERT</code>, Status <em>Erstellt</em>. Zwei Vorgänger wurden verworfen: <code>CAI1-000002</code> nach der Korrektur an den Formeln, <code>CAI1-000003</code> nach dem Nachtragen der Ressourcenbedarfe. Auftragszeilen sind Kopien und bekommen von einer Änderung an Formel oder Arbeitsplan nichts mit — wer Stammdaten korrigiert, legt den Auftrag neu an.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Herkunft</th><th>Wert</th><th>Bedeutung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Formel</td><td><code>F-HARZ</code></td><td>Fünf Formelzeilen automatisch erzeugt: 600 / 50 / 300 / 30 / 20 kg je 1.000 kg Erzeugnis, Entnahme aus <code>ROH</code>, alle skalierbar</td></tr>
+          <tr><td>Arbeitsplan</td><td><code>CAI1-000003</code></td><td>Zwei Vorgänge automatisch erzeugt: <code>ANSETZ</code> mit 2,0 Std. Rüsten und 1,0 Std. Prozess, <code>DISPERG</code> mit 3,0 Std.</td></tr>
+          <tr><td>Produktionsgruppe</td><td><code>PROD</code></td><td>Vom Artikel geerbt; Buchungsregel <em>Produktionsgruppe</em> — die Festlegung greift</td></tr>
+          <tr><td>Menge</td><td>500 kg</td><td>Chargengröße der Formel ist 1.000; ein abweichender Wert wird beim Anlegen wie beim Update still verworfen und muss in der Oberfläche gesetzt werden</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Der Start des Auftrags erzeugt die Kommissionierliste, bucht sie aber nicht — zwischen <em>gestartet</em> und <em>verbraucht</em> liegt noch ein Schritt, in dem die Chargen je Zeile zugeordnet werden. Damit ist die Kette vom Rohstoff bis zum Vorgang durchgängig belegt: Der Auftrag kennt seine Rezeptur, seine Vorgänge, seine Ressourcen und sein Buchungsprofil, ohne dass eines davon von Hand eingetragen wurde. Die Vorkalkulation ist gerechnet — siehe Verifikation. Freigabe, Start und Fertigmeldung sind Oberflächenvorgänge, wie schon das Buchen der Erfassungen.</p>
+  </section>
+
+  <section>
+    <h2>Chargenfreigabe</h2>
+    <p class="prose">Die Testgruppe <code>KLEB</code> ist das Bindeglied zwischen Prüfung, Chargenattribut und Sperre. Sie steht über <code>QualityTestGroups</code> und ist so verdrahtet, dass ein Prüfauftrag die Charge selbst freigibt oder sperrt.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Einstellung</th><th>Wert</th><th>Wirkung</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Bestanden</td><td><code>FREI</code></td><td>Charge wird auf den freien Dispositionscode gesetzt</td></tr>
+          <tr><td>Nicht bestanden</td><td><code>GESPERRT</code></td><td>Charge wird gesperrt — keine Reservierung, Kommissionierung, Lieferung, Planung</td></tr>
+          <tr><td>Messwerte in Chargenattribute</td><td>Ja</td><td>Testergebnisse schreiben Viskosität, Festkörper und Dichte direkt in die Charge</td></tr>
+          <tr><td>Dispositionsstatus aus Messwert</td><td>Ja</td><td>Die Freigabe folgt dem Messergebnis, nicht einer separaten Entscheidung</td></tr>
+          <tr><td>Annehmbare Qualitätslage</td><td>100 %</td><td>Jede Position muss bestehen</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Damit greifen die drei zuvor einzeln aufgesetzten Bausteine ineinander: Die Chargenattribute liefern Sollbereiche und weisen Werte außerhalb der Toleranz ab, die Dispositionscodes liefern die Sperre, die Testgruppe verbindet beides zu einem Freigabeablauf.</p>
+  </section>
+
+  <section>
+    <h2>Offene Punkte</h2>
+    <p class="prose">Finanzbuchhaltung und Bestandsbuchung sind verprobt. Was bleibt, betrifft den weiteren Ausbau der Produktion.</p>
+
+    <div class="items">
+      <article class="item">
+        <div class="item-head"><h3>Kommissionierliste ist unbebucht</h3><span class="chip chip-open">Als Nächstes</span></div>
+        <p>Chargenauftrag <code>CAI1-000004</code> steht auf <em>Gestartet</em>, 500 kg, Arbeitsgänge erzeugt — die Feinterminierung ist damit durch. Verbraucht ist aber nichts: Der Start hat die Kommissionierliste <code>CAI1-000001</code> nur angelegt, nicht gebucht. Alle fünf Zeilen tragen die richtigen Mengen, aber <strong>keine Chargennummer</strong>.</p>
+        <p class="why">Chargen je Zeile setzen und buchen. Für die 300 kg Epoxidharz stehen drei Chargen bereit: <code>CHG-000002</code> mit 500 kg, <code>CHG-000003</code> mit 100 und <code>CHG-000004</code> mit 10. Über die Schnittstelle geht das nicht — <code>ProductionPickingListJournalEntries</code> führt einen numerischen Zeilenschlüssel.</p>
+      </article>
+
+
+
+
+      <article class="item">
+        <div class="item-head"><h3>Ressourcengruppe und Kalender fehlen</h3><span class="chip chip-open">Als Nächstes</span></div>
+        <p>Die vier Maschinen stehen ohne Ressourcengruppe und ohne Arbeitszeitkalender. Ohne beides sind sie nicht einplanbar: die Gruppe bindet sie an den Standort <code>PROD</code>, der Kalender liefert die verfügbare Zeit. Anzulegen über <code>mi=WrkCtrResourceGroup</code> („Ressourcengruppen“) und <code>mi=WorkCalendarTable</code> („Kalender“), zuzuweisen an der Ressource unter <code>mi=WrkCtrTable</code> („Ressourcen“).</p>
+        <p class="why">Gruppe, Gruppenzuordnung und Kalenderzuordnung sind reine DMF-Entitäten. Die Kalender selbst wären über <code>WorkCalendars</code> anlegbar, die Zuordnung zur Ressource nicht.</p>
+      </article>
+
+
+
+      <article class="item">
+        <div class="item-head"><h3>Prüfkette bis zum Auslöser fehlt</h3><span class="chip chip-open">Als Nächstes</span></div>
+        <p>Die Testgruppe steht, aber sie ist leer und wird von nichts ausgelöst. Es fehlen, in dieser Reihenfolge: Testvariablen mit Ergebniswerten, Tests, die Zuordnung der Tests zur Gruppe <code>KLEB</code>, eine Artikelmusteraufnahme und schließlich die Qualitätszuordnung, die bei der Fertigmeldung einen Prüfauftrag erzeugt.</p>
+        <p class="why">Bis auf die Testgruppe ist die gesamte Kette DMF-only: <code>mi=InventTestVariable</code>, <code>mi=InventTestTable</code>, <code>mi=InventTestGroup</code>, <code>mi=InventItemSampling</code>, <code>mi=InventTestAssociationTable</code>.</p>
+      </article>
+
+
+      <article class="item item-minor">
+        <div class="item-head"><h3>Set-Artikel und weitere Produktionsstammdaten</h3><span class="chip chip-info">Ausstehend</span></div>
+        <p>Die fachlichen Entscheidungen sind getroffen — siehe Festlegungen. Das 2K-System ist mit Harz, Härter und Set-Artikel vollständig abgebildet; Formeln, Arbeitspläne, Ressourcen, Gefahrstoffdaten und Chargenattribute stehen. Offen sind die Bausteine, die nur die Oberfläche zulässt.</p>
+      </article>
+
+      <article class="item item-minor">
+        <div class="item-head"><h3>Netto- oder Bruttoerfassung bei <code>SKB</code></h3><span class="chip chip-info">Nachjustieren</span></div>
+        <p>D365 hat „Beträge inkl. Steuer“ automatisch auf <em>Ja</em> gesetzt. Für eine reine Sachkontenerfassung wird üblicherweise <em>Nein</em> erwartet.</p>
+      </article>
+
+      <article class="item item-minor">
+        <div class="item-head"><h3>Firmenanschrift und USt-IdNr.</h3><span class="chip chip-info">Nachjustieren</span></div>
+        <p>Hinterlegt ist ein Platzhalter (Industriestraße 1, 80333 München). Die USt-IdNr. fehlt vollständig.</p>
+      </article>
+
+      <article class="item item-minor">
+        <div class="item-head"><h3>Länderspezifische Funktionalität</h3><span class="chip chip-info">Kosmetisch</span></div>
+        <p>Das Feld blieb leer; über OData ist es nicht beschreibbar. Der deutsche Demo-Mandant DEMF steht dort ebenfalls auf „Default“ — insofern kein Sonderfall.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stolpersteine beim Nachbau</h2>
+    <p class="prose">Diese achtundzwanzig Punkte haben während der Einrichtung Zeit gekostet. Wer den Mandanten in einer anderen Umgebung nachbaut, spart sie sich damit.</p>
+
+    <div class="traps">
+      <div class="trap">
+        <div class="trap-n">01</div>
+        <div class="trap-body">
+          <h3>Mandantenkontext über <code>dataAreaId</code></h3>
+          <p>Unternehmensspezifische Entitäten führen <code>dataAreaId</code> als Schlüsselfeld. Beim Anlegen mitgeben — dann braucht es keinen Mandantenwechsel in der Oberfläche.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">02</div>
+        <div class="trap-body">
+          <h3>Buchungstyp der Steuerkonten zuerst setzen</h3>
+          <p>Die USt-Buchungsgruppe wird abgewiesen, solange die referenzierten Konten nicht <code>PostingType = Tax</code> tragen. Reihenfolge: Konten anlegen → Buchungstyp setzen → Buchungsgruppe anlegen.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">03</div>
+        <div class="trap-body">
+          <h3>Kontostruktur-Aktivierung läuft asynchron</h3>
+          <p>Die Aktivierung wird an die Stapelverarbeitung übergeben und quittiert mit einem HTTP-Fehler, obwohl der Auftrag eingereiht wurde. Läuft der Batch-Dienst nicht, bleibt die Struktur auf <em>Entwurf</em> — dann in der Oberfläche aktivieren.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">04</div>
+        <div class="trap-body">
+          <h3>Zuweisung im Ledger braucht einen zweiten Versuch</h3>
+          <p>Unmittelbar nach der Aktivierung verwirft D365 das Setzen von <code>AccountStructureName1</code> stillschweigend — die Antwort meldet Erfolg, das Feld bleibt leer. Nach kurzer Wartezeit funktioniert derselbe Aufruf. Immer nachlesen statt dem Rückgabewert vertrauen.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">05</div>
+        <div class="trap-body">
+          <h3>Kontowerte brauchen die volle Dimensionszahl</h3>
+          <p>Journalzeilen erwarten in <code>AccountDisplayValue</code> so viele Trennzeichen, wie das globale Dimensionsformat für Datenentitäten Dimensionen führt — hier drei. Für ein Sachkonto also <code>1600---</code>, nicht <code>1600</code>.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">06</div>
+        <div class="trap-body">
+          <h3>Felder mit Insert-Sperre weglassen</h3>
+          <p>Einige Felder verweigern das Anlegen und werden vom System selbst gefüllt: <code>Name</code> (Ledger), <code>InUse</code> (Nummernkreis), <code>VoucherSeriesCompanyId</code> (Erfassung), <code>LineNumber</code> (Journalzeile).</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">07</div>
+        <div class="trap-body">
+          <h3>Abweichende Feldnamen zwischen verwandten Entitäten</h3>
+          <p><code>TaxGroupData</code> nutzt <code>TaxGroupId</code>/<code>TaxCodeId</code> statt <code>TaxGroupCode</code>. Das Kreditoren-Buchungsprofil nutzt <code>AccountGroupNumber</code> und <code>SummaryAccountDisplayValue</code>, das Debitoren-Pendant dagegen <code>AccountOrGroupNumber</code> und <code>SummaryMainAccountIdDisplayValue</code>.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">08</div>
+        <div class="trap-body">
+          <h3>Ungültige Enum-Werte werden still verworfen</h3>
+          <p>Ein falscher Enum-Wert erzeugt keinen Fehler — das Feld bleibt schlicht leer. Bei der Kreditorenzahlung heißt der Wert <code>Payment</code>, nicht <code>VendPayment</code>. Enum-Werte vorab nachschlagen und nach dem Schreiben prüfen.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">09</div>
+        <div class="trap-body">
+          <h3>Artikelanlage läuft über zwei Entitäten</h3>
+          <p>Erst <code>ProductsV2</code> für das globale Produkt — dorthin gehören Produkttyp, Bezeichnung und die Dimensionsgruppen. Dann <code>ReleasedProductsV2</code> für die Freigabe im Mandanten. Bei der Freigabe sind <code>ProductType</code> und <code>ProductName</code> gesperrt, <code>ProductNumber</code> ist dagegen Pflicht.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">10</div>
+        <div class="trap-body">
+          <h3>Die Artikelgruppe heißt <code>ProductGroupId</code></h3>
+          <p>Nicht <code>ItemGroupId</code>, wie der Feldname in der Oberfläche nahelegt. Sie lässt sich zudem nur per Update setzen, nicht beim Anlegen des freigegebenen Produkts.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">11</div>
+        <div class="trap-body">
+          <h3>Das Gegenkonto im Bewegungsjournal ist einsegmentig</h3>
+          <p>Anders als <code>AccountDisplayValue</code> in der Sachkontenerfassung erwartet <code>OffsetMainAccountIdDisplayValue</code> ein Standardkonto ohne Trennzeichen: <code>9000</code>, nicht <code>9000---</code>. Sonst: „Standardkonten verfügen über nur ein Segment.“</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">12</div>
+        <div class="trap-body">
+          <h3>Die Nachverfolgungsnummergruppe baut die Chargennummer zusammen</h3>
+          <p>Mit den Vorgabekomponenten <em>Datum, Loskennung, Nummernkreisnr.</em> entsteht <code>260819-CAI1-000001-CHG-000001</code> — 29 Zeichen, das Feld fasst nur 20, und das Anlegen bricht ab. Nur <em>Nummernkreisnr.</em> aktiv lassen, dann bleibt <code>CHG-000001</code> übrig.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">13</div>
+        <div class="trap-body">
+          <h3>Die Nachverfolgungsdimensionsgruppe ist nur beim Anlegen setzbar</h3>
+          <p>Sie lässt sich später nicht mehr ändern — wer die Chargenführung eines Artikels nachträglich braucht, muss ihn neu anlegen. Bei jedem neuen Produkt also gleich mitgeben. Dasselbe gilt für die Haltbarkeitsrechnung, die genau diese Chargenführung voraussetzt.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">14</div>
+        <div class="trap-body">
+          <h3>Freigegebene Artikel entstehen als Stückliste</h3>
+          <p><code>ProductionType</code> steht nach der Freigabe auf <code>BOM</code> — diskrete Fertigung. Für Prozessfertigung gehört dort <code>Formula</code> hin, bei Zukaufteilen <code>None</code>. Der Wert stammt aus <code>PmfProductType</code>, nicht aus <code>ProdType</code>; letzteres kennt nur Standard, Lieferant und Prozess und führt bei der Suche in die Irre.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">15</div>
+        <div class="trap-body">
+          <h3>Das Mindesthaltbarkeitsfeld zählt rückwärts</h3>
+          <p>Microsoft beschreibt alle drei Haltbarkeitsfelder als Zuschlag auf das Herstelldatum. In 10.0.48 gilt das für Vorschau und Verfall, nicht aber für <code>BestBeforePeriodDays</code>: Dort rechnet D365 <em>Verfallsdatum minus Zeitraum</em>. Mit Herstelldatum 20.08.2026, Verfall 730 und MHD 540 entstand ein MHD am 26.02.2027 — vor der Vorschau. Mit 190 statt 540 kam das erwartete MHD am 11.02.2028. Der einzutragende Wert ist also <em>Haltbarkeitsdauer minus gewünschte MHD-Tage</em>.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">16</div>
+        <div class="trap-body">
+          <h3>Ganzzahlige Schlüssel blockieren Ändern und Löschen</h3>
+          <p><code>FormulaLinesV2</code> führt <code>LineCreationSequenceNumber</code> als ganzzahligen Schlüssel. Der MCP-Aufruf setzt jeden Schlüsselwert in Anführungszeichen, wodurch die URI <code>...(LineCreationSequenceNumber='1')</code> lautet und mit 404 abgewiesen wird. Anlegen funktioniert, Ändern und Löschen nicht — Zeilen also gleich richtig anlegen oder in der Oberfläche korrigieren.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">17</div>
+        <div class="trap-body">
+          <h3>Eine skalierbare Formelzeile zu ändern zieht die anderen mit</h3>
+          <p>Wird die Menge einer als skalierbar gekennzeichneten Zeile geändert, rechnet D365 die übrigen skalierbaren Zeilen mit demselben Faktor um. Aus 1.000 → 600 kg in Zeile 1 wurden dadurch auch alle anderen Zeilen auf das 0,6-fache gesetzt. Formeln daher gleich vollständig und mit den endgültigen Mengen anlegen; wo nachträglich korrigiert werden muss, vorher „Skalierbar“ abschalten.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">18</div>
+        <div class="trap-body">
+          <h3>Gefahrgutsparten brauchen die V2-Entität</h3>
+          <p><code>HazardousMaterialDivisions</code> wird abgewiesen, solange das Feature „Gefahrengütersparten mit denselben Spartencodes in verschiedenen Güterklassen zulassen“ aktiv ist — und das ist es in 10.0.48 standardmäßig. Stattdessen <code>HazardousMaterialDivisionsV2</code> nutzen; dort ist die Güterklasse Teil des Schlüssels. Die Fehlermeldung nennt das Feature namentlich, verschweigt aber die Alternative.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">19</div>
+        <div class="trap-body">
+          <h3>Die Arbeitsplannummer ist nicht frei wählbar</h3>
+          <p><code>RouteHeaders</code> weist ein eigenes <code>RouteId</code> ab: „Für das Feld ‚Arbeitsplannummer‘ ist keine Bearbeitung zulässig“, dazu der Hinweis auf das Format <code>CAI1-######</code>. Das Feld weglassen, dann vergibt der Nummernkreis. Sprechende Schlüssel wie bei Formeln und Stücklisten sind hier also nicht möglich — die Bedeutung muss in den Arbeitsplannamen.</p>
+        </div>
+
+      <div class="trap">
+        <div class="trap-n">20</div>
+        <div class="trap-body">
+          <h3>Der Genehmiger lässt sich nachträglich nicht tauschen</h3>
+          <p><code>ApproverPersonnelNumber</code> nimmt den Wert beim Anlegen an, verweigert danach aber jedes Update: „update not allowed for field“. Bei Formeln und Stücklisten kommt hinzu, dass der zwölfteilige Schlüssel mit Menge, Datum und Enum die URI ungültig macht. Der richtige Mitarbeiter gehört also von Anfang an hinein; nachträglich hilft nur, die Genehmigung in der Oberfläche zurückzunehmen und neu zu erteilen.</p>
+        </div>
+
+      <div class="trap">
+        <div class="trap-n">21</div>
+        <div class="trap-body">
+          <h3>Die Auftragsmenge des Chargenauftrags folgt der Formel</h3>
+          <p><code>EstimatedQuantity</code> ist insert-gesperrt, und <code>ScheduledQuantity</code> wird beim Anlegen zwar angenommen, aber von der Chargengröße der aktiven Formelversion überschrieben. Spätere Updates quittieren mit Erfolg, ohne zu wirken — dasselbe stille Verhalten wie bei der Kontostruktur-Zuweisung. Menge also in der Oberfläche setzen und dort neu kalkulieren.</p>
+        </div>
+
+      <div class="trap">
+        <div class="trap-n">22</div>
+        <div class="trap-body">
+          <h3>Ohne Berechnungsgruppe keine Vorkalkulation</h3>
+          <p>Die Vorkalkulation des Chargenauftrags bricht ab: „Die Berechnungsgruppe muss für den Artikel oder in den Lagerparametern angegeben werden.“ Sie fällt bei der Artikelanlage nicht auf, weil weder Anlage noch Freigabe sie verlangen — erst die Kalkulation. Über <code>CostCalculationGroups</code> anlegen und je Artikel in <code>CostCalculationGroupId</code> setzen; alternativ eine Vorgabe in den Lagerparametern hinterlegen.</p>
+        </div>
+
+      <div class="trap">
+        <div class="trap-n">23</div>
+        <div class="trap-body">
+          <h3>Kostenkategoriepreise brauchen zuerst eine Nachkalkulationsversion</h3>
+          <p>Ohne Version gibt es in der Oberfläche kein Feld für den Preis — Kostenkategoriepreise hängen immer an einer Version, einem Standort und einem Datum. Trägt die Version ein Vorgabedatum, ist dieses fix: ein abweichendes Datum wird mit „Das Datum ist für die Version fixiert“ abgewiesen. Anlegen über <code>CostingVersions</code> und <code>RoutePendingRouteCostCategoryUnitCosts</code>; die Preise entstehen als <em>ausstehend</em> und müssen anschließend aktiviert werden.</p>
+        </div>
+
+      <div class="trap">
+        <div class="trap-n">24</div>
+        <div class="trap-body">
+          <h3>Die Arbeitsplangruppe bestimmt, welche Kostenkategorien Pflicht sind</h3>
+          <p>Sind in der Gruppe Rüstzeit, Prozesszeit und Menge aktiviert, verlangt die Vorkalkulation alle drei Kategorien. Fehlt eine, bricht sie mit „Kostenkategorie wurde nicht angegeben“ am ersten Arbeitsgang ab, ohne die fehlende zu benennen. In der Prozessfertigung ist die mengenbezogene Zeit meist unerwünscht — sie ist eine stückbezogene Größe. Entweder das Häkchen entfernen oder eine dritte Kategorie samt Preis anlegen.</p>
+        </div>
+
+      <div class="trap">
+        <div class="trap-n">25</div>
+        <div class="trap-body">
+          <h3>Die Chargengröße der Formel steuert nicht das Mengenverhältnis</h3>
+          <p>Naheliegend, aber falsch: Eine Formelversion mit Chargengröße 1.000 kg macht aus einer Zeile über 600 kg noch keine 0,6 kg je Kilogramm Erzeugnis. Dieses Verhältnis steckt allein in <code>QuantityDenominator</code>, in der Oberfläche „Pro Serie“ — und der steht beim Anlegen über die Schnittstelle auf 1. Ohne Korrektur rechnet die Vorkalkulation um den Faktor der Chargengröße zu hoch. Der Fehler fällt erst bei der Kalkulation auf, weil die Formel selbst plausibel aussieht.</p>
+        </div>
+
+      <div class="trap">
+        <div class="trap-n">26</div>
+        <div class="trap-body">
+          <h3>Die Warnung zu den Planungsprozessen gehört nicht zur Produktion</h3>
+          <p>„Alle Planungsprozesse sind deaktiviert“ erscheint als gelber Balken auch über Produktionsseiten und legt nahe, dass die Terminierung blockiert wäre. Der Text ist das Label <code>ReqParametersFormWarning</code> aus <code>SCM</code> — Präfix <code>Req</code>, also Produktprogrammplanung. Er meldet, dass in diesem Mandanten kein Planungsprozess aktiv ist, was bei einer nie eingerichteten Produktprogrammplanung normal ist. Zu beheben unter <code>mi=ReqParameters</code>, mit der Grob- und Feinterminierung von Produktionsaufträgen hat er nichts zu tun.</p>
+        </div>
+
+      <div class="trap">
+        <div class="trap-n">27</div>
+        <div class="trap-body">
+          <h3>Kalkulationsressource ist kein Ressourcenbedarf</h3>
+          <p><code>CostingOperationResourceId</code> an den Vorgangseigenschaften bedient nur die Kalkulation. Die Terminierung braucht zusätzlich einen Eintrag in <code>RouteOperationPropertiesResourceRequirements</code>; fehlt er, scheitert die Feinterminierung mit „Der Produktionsauftrag konnte nicht geplant werden. Interner Fehler“ — ohne Hinweis auf die Ursache. Beim Anlegen gilt: <em>eine</em> Anforderung je Datensatz. Wer neben der Ressource auch <code>RequiredOperationsResourceType</code> mitgibt, wird abgewiesen; der Typ <em>Vendor</em> in der Antwort ist nur der Nullwert der Enumeration, keine zweite Anforderung.</p>
+        </div>
+
+      <div class="trap">
+        <div class="trap-n">28</div>
+        <div class="trap-body">
+          <h3>„Nur für Lagerbuchungen“ schließt die Fertigmeldung aus</h3>
+          <p>Steht das Feld in der Nachverfolgungsnummergruppe auf Ja, vergibt D365 Chargennummern nur bei Lagerbuchungen. Zugänge über Bewegungserfassungen bekommen ihre Nummer dann automatisch, die Fertigmeldung eines Produktionsauftrags fragt dagegen nach. Für feste automatische Vergabe müssen <em>Nur für Lagerbuchungen</em> und <em>Manuell</em> beide auf Nein stehen. Steht <em>Nur für Lagerbuchungen</em> auf Ja und zusätzlich „Pro Menge“, erzeugt D365 stattdessen eine Liste vordefinierter Nummern zur Auswahl.</p>
+        </div>
+      </div>
+      </div>
+      </div>
+      </div>
+      </div>
+      </div>
+      </div>
+      </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Getroffene Festlegungen</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Thema</th><th>Entscheidung</th><th>Konsequenz</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Sachkontenbuchung Produktion</td><td>Produktionsgruppen</td><td>Alle Produktionskonten im Profil <code>PROD</code>; jeder Artikel braucht diese Zuordnung</td></tr>
+          <tr><td>Bewertungsmethode</td><td>Gleitender Durchschnitt<br>(D365 deutsch: flexibler Durchschnitt)</td><td>Keine Standardkostenabweichungen; <code>5920</code>–<code>5940</code> ungenutzt, Differenzen über <code>5910</code></td></tr>
+          <tr><td>Chargenführung</td><td><code>Batch-Phy</code> für alle Artikel</td><td>Roh-, Halb- und Fertigwaren. Durchgängige Rückverfolgung vom Lieferantenlos bis zur Kundencharge</td></tr>
+          <tr><td>Lagerdimensionen</td><td><code>SiteWH</code></td><td>Standort und Lagerort als Bestandsdimensionen</td></tr>
+          <tr><td>2K-Systeme</td><td>Getrennte Artikel plus Set</td><td>Harz und Härter je eigener Artikel mit eigener Formel, Charge und GHS-Einstufung; Verkauf über Set-Artikel mit Stückliste</td></tr>
+          <tr><td>Haltbarkeit</td><td>Aktiv, mit Chargendisposition</td><td>Haltbarkeitsvorschau, Haltbarkeitsdauer und Mindesthaltbarkeit je Artikel; Dispositionscodes sperren abgelaufene und nicht freigegebene Chargen</td></tr>
+          <tr><td>Gefahrstoff</td><td>Stammdaten im System</td><td>Regelwerk, Klasse, UN-Nummer, Verpackungsgruppe und Versandbezeichnung am Artikel; Sicherheitsdatenblätter und ADR-Papiere extern</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Grenzen der Schnittstelle</h2>
+    <p class="prose">Diese Vorgänge lassen sich nicht über OData auslösen und brauchen die Oberfläche:</p>
+    <ul>
+      <li><strong>Nummernkreis-Assistent</strong> — keine entsprechende Aktion vorhanden. Einmalig unter Systemverwaltung ausführen.</li>
+      <li><strong>Buchen von Journalen</strong> — <code>IsPosted</code> ist schreibgeschützt, eine Buchungsaktion existiert nicht. Erfassen geht über die Schnittstelle, das Buchen selbst nicht.</li>
+      <li><strong>Lagererfassungsnamen</strong> — <code>InventInventoryMovementJournalNameEntity</code> und die Pendants für Korrektur, Umlagerung und Zählung sind DMF-Entitäten ohne OData-Freigabe. <code>mi=InventJournalName</code></li>
+      <li><strong>Nachverfolgungsnummergruppen</strong> — <code>InventTrackingNumberGroupV2Entity</code> ebenfalls nur DMF. Ohne sie bleibt die Chargennummer leer. <code>mi=InventNumGroup</code></li>
+      <li><strong>Arbeitsplangruppen und Kostenkategorien</strong> — <code>RouteGroupEntity</code> und <code>RouteCostCategoryEntity</code> sind DMF-Entitäten, die Arbeitsplangruppe ist an den Vorgangseigenschaften aber Pflicht. Arbeitsplankopf, Vorgänge und Versionen gehen dagegen über OData. <code>mi=RouteGroup</code></li>
+      <li><strong>Qualitätsmanagement-Einrichtung</strong> — Tests, Testvariablen, Testzuordnung, Artikelmusteraufnahme und Qualitätszuordnung sind sämtlich DMF-Entitäten. Über OData gehen nur die Testgruppe, die Qualitätsgruppen-Artikelzuordnung sowie Prüfauftragsköpfe und -ergebnisse. <code>mi=InventTestAssociationTable</code></li>
+      <li><strong>Artikelspezifische Chargenattribute</strong> — <code>PdsProductSpecificItemBatchAttributeEntity</code> ist DMF-only. Attributstamm und Chargenwerte gehen dagegen über OData. <code>mi=PdsBatchAttribByItem</code></li>
+      <li><strong>Ressourcengruppen und Kalenderzuordnung</strong> — <code>OpResOperationsResourceGroupEntity</code>, <code>OpResOperationsResourceGroupAssignmentEntity</code> und <code>OpResOperationsResourceWorkCalendarAssignmentEntity</code> sind DMF-Entitäten. Die Ressourcen selbst gehen dagegen über <code>OperationsResources</code>. <code>mi=WrkCtrResourceGroup</code></li>
+      <li><strong>Chargendispositionscodes</strong> — <code>PdsBatchDispositionEntity</code> ist nicht für OData freigegeben. <code>mi=PdsDispositionMaster</code> („Chargendisposition Einstellungen“)</li>
+      <li><strong>Zuweisung eines Dispositionscodes an eine Charge</strong> — <code>BatchDispositionCode</code> ist in <code>ItemBatches</code> update-gesperrt, eine passende Aktion existiert nicht. Über <code>mi=InventBatch</code> („Chargen“) mit „Chargendispositionscode zurücksetzen“. Dasselbe gilt für <code>ShelfLifeAdviceDate</code> — die Haltbarkeitsdaten entstehen bei der Chargenanlage und lassen sich nachträglich nicht über die Schnittstelle setzen.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Erstellt im Zuge der Ersteinrichtung von CAI1 auf der Onebox-Umgebung. Alle genannten Werte wurden nach dem Anlegen über die Schnittstelle zurückgelesen und geprüft; die Buchungsfähigkeit ist durch die gebuchten Belege SKB-000001 (Sachkonto) und CAI1-8000 (Bestandszugang) belegt.
+  </footer>
+
+</div>

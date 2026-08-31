@@ -1,0 +1,801 @@
+<meta charset="utf-8">
+<title>Advanced WMS für CAI1</title>
+
+<style>
+  :root {
+    --ground:      #F3F6F7;
+    --surface:     #FFFFFF;
+    --surface-alt: #EAF0F1;
+    --ink:         #16232B;
+    --ink-soft:    #4C5F69;
+    --ink-faint:   #7A8C95;
+    --rule:        #D3DDE1;
+    --rule-strong: #B4C4CA;
+    --accent:      #0B5D5A;
+    --accent-soft: #E0EEED;
+    --ok:          #2C6E49;
+    --ok-soft:     #E3F0E7;
+    --open:        #8A5A00;
+    --open-soft:   #FAF0DA;
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 68ch;
+    --step-0: 1rem;
+    --step-1: 1.15rem;
+    --step-2: 1.42rem;
+    --step-3: 1.85rem;
+    --step-4: 2.6rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0F171B;
+      --surface:     #151F25;
+      --surface-alt: #1B282E;
+      --ink:         #E5ECEF;
+      --ink-soft:    #A0B2BA;
+      --ink-faint:   #74868F;
+      --rule:        #26353C;
+      --rule-strong: #35474F;
+      --accent:      #5FC9BE;
+      --accent-soft: #14302E;
+      --ok:          #6DBF8C;
+      --ok-soft:     #16281D;
+      --open:        #D9A441;
+      --open-soft:   #2A2314;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #0F171B;
+    --surface:     #151F25;
+    --surface-alt: #1B282E;
+    --ink:         #E5ECEF;
+    --ink-soft:    #A0B2BA;
+    --ink-faint:   #74868F;
+    --rule:        #26353C;
+    --rule-strong: #35474F;
+    --accent:      #5FC9BE;
+    --accent-soft: #14302E;
+    --ok:          #6DBF8C;
+    --ok-soft:     #16281D;
+    --open:        #D9A441;
+    --open-soft:   #2A2314;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 1.5rem 6rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 78rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .prose { max-width: var(--measure); }
+
+  /* ---------- Kopf ---------- */
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 4rem 0 2rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: var(--step-4);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .standfirst {
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    margin: 0;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1.25rem 2rem;
+    margin: 0;
+    padding: 1rem 0 0;
+  }
+  .facts div { display: flex; flex-direction: column; gap: 0.15rem; }
+  .facts dt {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .facts dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  /* ---------- Abschnitte ---------- */
+
+  section { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-size: var(--step-1);
+    font-weight: 650;
+    line-height: 1.3;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  p { margin: 0; }
+  .prose p + p { margin-top: 0.9rem; }
+
+  /* ---------- Statuskarten ---------- */
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .card-ok    { border-top: 3px solid var(--ok); }
+  .card-part  { border-top: 3px solid var(--open); }
+  .card-note  { border-top: 3px solid var(--accent); }
+
+  .card h3 { font-size: var(--step-0); }
+  .card p { font-size: 0.92rem; color: var(--ink-soft); }
+
+  .chip {
+    align-self: flex-start;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+  .chip-ok   { background: var(--ok-soft);   color: var(--ok); }
+  .chip-open { background: var(--open-soft); color: var(--open); }
+  .chip-info { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---------- Tabellen ---------- */
+
+  .scroll {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.62rem 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  thead th {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  td.num, th.num { font-variant-numeric: tabular-nums; }
+
+  code, .k {
+    font-family: var(--mono);
+    font-size: 0.87em;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-alt);
+    padding: 0.08em 0.34em;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  td code, td .k { background: none; padding: 0; }
+
+  .klasse {
+    font-family: var(--mono);
+    font-weight: 650;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Offene Punkte ---------- */
+
+  .items { display: flex; flex-direction: column; gap: 0.9rem; }
+
+  .item {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--open);
+    border-radius: 3px;
+    padding: 1.1rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .item-minor { border-left-color: var(--rule-strong); }
+
+  .item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem 0.9rem;
+  }
+  .item-head h3 { font-size: var(--step-0); }
+  .item p { font-size: 0.92rem; color: var(--ink-soft); max-width: var(--measure); }
+  .item .why {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    border-top: 1px dashed var(--rule);
+    padding-top: 0.5rem;
+  }
+
+  /* ---------- Stolpersteine ---------- */
+
+  .traps { display: flex; flex-direction: column; gap: 0; }
+
+  .trap {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .trap:last-child { border-bottom: none; }
+
+  .trap-n {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.15rem;
+  }
+  .trap-body { display: flex; flex-direction: column; gap: 0.45rem; }
+  .trap-body h3 { font-size: var(--step-0); }
+  .trap-body p { font-size: 0.92rem; color: var(--ink-soft); max-width: var(--measure); }
+
+  /* ---------- Beweis-Block ---------- */
+
+  .proof {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 1.5rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .proof h3 { color: var(--accent); }
+  .proof-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem 2rem;
+    margin: 0;
+  }
+  .proof-rows div { display: flex; flex-direction: column; gap: 0.1rem; }
+  .proof-rows dt {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .proof-rows dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  li { font-size: 0.94rem; color: var(--ink-soft); }
+  li::marker { color: var(--accent); }
+
+  footer {
+    border-top: 1px solid var(--rule-strong);
+    padding-top: 1.25rem;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    max-width: var(--measure);
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  @media (max-width: 40rem) {
+    :root { --step-4: 2rem; --step-3: 1.55rem; }
+    body { padding: 0 1rem 4rem; }
+    .trap { grid-template-columns: 1.9rem 1fr; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Bauplan · Dynamics 365 F&amp;O</p>
+    <h1>Advanced WMS für CAI1</h1>
+    <p class="standfirst">Der Mandant arbeitet heute mit einfacher Lagerhaltung: drei Lagerorte ohne Lagerplätze, Artikel auf der Dimensionsgruppe <code>SiteWH</code>. Die drei Grundsatzfragen sind entschieden — Charge über Lagerplatz, Bestand vorher auf Null, alle drei Lagerorte. Dieses Papier hält die Entscheidungen fest und benennt jedes Objekt, das anzulegen ist.</p>
+    <dl class="facts">
+      <div><dt>Umgebung</dt><dd>usnconeboxax1aos<br>.cloud.onebox.dynamics.com</dd></div>
+      <div><dt>Version</dt><dd>10.0.48 · Plattform 7.0.7996.43</dd></div>
+      <div><dt>Mandant</dt><dd>CAI1 · Standort PROD</dd></div>
+      <div><dt>Stand</dt><dd>28.08.2026</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <h2>Ausgangslage</h2>
+    <div class="status-grid">
+      <article class="card card-part">
+        <span class="chip chip-open">Umzustellen</span>
+        <h3>Lagerorte</h3>
+        <p><code>ROH</code>, <code>WIP</code> und <code>FERT</code> stehen alle auf <em>Lagerortverwaltungsprozesse verwenden = Nein</em>. Es gibt keine Zonen, keine Lagerplätze, keine Lagerplatzprofile — die Bestände hängen direkt am Lagerort.</p>
+      </article>
+      <article class="card card-part">
+        <span class="chip chip-open">Umzustellen</span>
+        <h3>Artikel</h3>
+        <p>Alle zehn freigegebenen Artikel tragen die Lagerdimensionsgruppe <code>SiteWH</code> — ohne Lagerplatz, ohne Ladungsträger. Reservierungshierarchie und Einheitensequenzgruppe sind leer. Beides ist für WMS zwingend.</p>
+      </article>
+      <article class="card card-ok">
+        <span class="chip chip-ok">Vorhanden</span>
+        <h3>Was schon passt</h3>
+        <p>Chargenpflicht über <code>Batch-Phy</code> auf allen Artikeln. Die 22 WHS-Nummernkreise für Ladungsträger, Arbeit, Welle, Sendung, Ladung und Container sind in CAI1 angelegt, unbenutzt und tragen seit dem 28.08.2026 sprechende Formate. Die mobile Anwendung liegt samt Einrichtungshandbuch unter <code>wma/</code>.</p>
+      </article>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Lagerort</th><th>Bezeichnung</th><th>WMS</th><th>Lagerplätze</th><th class="num">Bestand heute</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="klasse">ROH</span></td><td>Rohstofflager</td><td>Nein</td><td>keine</td><td class="num">5 Artikel · 1.510 kg</td></tr>
+          <tr><td><span class="klasse">WIP</span></td><td>Produktionslager (Halbfabrikate)</td><td>Nein</td><td>keine</td><td class="num">leer</td></tr>
+          <tr><td><span class="klasse">FERT</span></td><td>Fertigwarenlager</td><td>Nein</td><td>keine</td><td class="num">1 Artikel · 500 kg</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Sechs Bestandszeilen, keine Reservierungen, keine offenen Aufträge. Bestandsstatus gibt es in CAI1 noch keinen einzigen — der ist die erste Lücke, die zu schließen ist.</p>
+  </section>
+
+  <section>
+    <h2>Die getroffenen Festlegungen</h2>
+
+    <div class="items">
+      <article class="item">
+        <div class="item-head">
+          <h3>Reservierungshierarchie: Charge <em>über</em> Lagerplatz</h3>
+          <span class="chip chip-ok">Entschieden</span>
+        </div>
+        <p>Die Prozessindustrie-Funktionen für Chargen setzen voraus, dass die Dimension <em>Chargennummer</em> in der Hierarchie über der Dimension <em>Lagerplatz</em> steht. Nur so funktionieren FEFO, Chargenattribute, Chargendispositionscodes und die Reservierung derselben Charge — genau die vier Bausteine, die für CAI1 ohnehin geplant sind.</p>
+        <p class="why">Die Konsequenz: Die Charge muss feststehen, bevor Arbeit erzeugt wird. Der Verkauf reserviert sie am Auftrag, das Lager darf sie beim Kommissionieren nicht mehr wechseln.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head">
+          <h3>Bestand vorher auf Null</h3>
+          <span class="chip chip-ok">Entschieden</span>
+        </div>
+        <p>Sechs Bestandszeilen werden über ein Bestandsjournal ausgebucht, danach laufen Artikel- und Lagerortumstellung ohne Altlast, anschließend wird der Bestand mit Lagerplatz, Ladungsträger und Bestandsstatus neu eingebucht. Das Migrationswerkzeug wird trotzdem gebraucht — die vorhandenen Lagerbuchungen verschwinden nicht —, hat dann aber nichts mehr zu validieren.</p>
+        <p class="why">Backup vor dem Umstellungsschritt (siehe <code>ONEBOX-SETUP.md</code>). Das WMS-Kennzeichen einer Lagerdimensionsgruppe lässt sich nach dem Speichern nicht mehr zurücknehmen, ein einmal auf WMS gestellter Lagerort bleibt es.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head">
+          <h3>Alle drei Lagerorte, Ladungsträger nur wo sie tragen</h3>
+          <span class="chip chip-ok">Entschieden</span>
+        </div>
+        <p>Alle drei Lagerorte werden umgestellt — sonst zerfallen die Prozesse in zwei Welten und die durchgängige Rückverfolgung bricht. Die Ladungsträgerpflicht wird je Lagerplatzprofil entschieden: Fässer, Sackware und Gebinde ja, Produktionsvorzone und Reaktorabgabe nein. Wo kein Ladungsträger geführt wird, braucht es eine Arbeitsrichtlinie, sonst wird die Fertigmeldung abgewiesen.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Bauplan</h2>
+    <p class="prose">Jedes Objekt, das anzulegen ist, mit Schlüssel und Einstellung. Schlüssel kurz, sprechend und ohne Umlaute — wie im übrigen Mandanten. Die Mengengerüste sind auf die Onebox zugeschnitten: wenige Plätze, aber alle Sorten, die die Prozesse brauchen.</p>
+
+    <h3>Bestandsstatus <span class="chip chip-ok">angelegt</span></h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Schlüssel</th><th>Bezeichnung</th><th>Sperrung</th><th>Verwendung</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">FREI</span></td><td>Frei</td><td>Nein</td><td>Standardstatus in den Parametern für Lagerortverwaltung</td></tr>
+          <tr><td><span class="klasse">QS</span></td><td>QS</td><td>Nein</td><td>Wareneingang und Fertigmeldung bis zur Chargenfreigabe</td></tr>
+          <tr><td><span class="klasse">SPERR</span></td><td>Gesperrt</td><td>Ja</td><td>Beanstandete Ware, physisch aussortiert</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Angelegt am 31.08.2026, mit Sperrung nur bei <code>SPERR</code>. Das weicht vom ursprünglichen Vorschlag ab und ist für CAI1 die bessere Wahl: Ein sperrender Status erzeugt zusammen mit einem Qualitätsauftrag <em>zwei</em> Sperrsätze auf dieselbe Menge, sodass die gesperrte Menge größer erscheint als der Bestand — und die Produktprogrammplanung wertet gesperrten Bestand als fehlend und disponiert nach. Für abgelaufene Chargen empfiehlt Microsoft ausdrücklich Chargendispositionscodes statt eines sperrenden Bestandsstatus, weil Haltbarkeitsdatum und Statussperre den Bestand sonst doppelt ausschließen.</p>
+    <p class="prose">Die Kehrseite: <code>QS</code> hält von sich aus nichts zurück. Ware in Prüfung bleibt reservierbar und kommissionierbar, solange nicht etwas anderes sie zurückhält. Drei Hebel müssen das übernehmen — die Lagerplatzrichtlinien für den Abgang fragen ausschließlich auf <code>FREI</code> ab, der Chargendispositionscode hält die Charge bis zur Freigabe zurück, und der Qualitätsauftrag sperrt die geprüfte Menge selbst. Fehlt der Statusfilter in den Entnahmerichtlinien, greift FEFO auch auf ungeprüfte Chargen zu.</p>
+
+    <h3>Globale Stammdaten</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Objekt</th><th>Schlüssel</th><th>Einstellung</th></tr></thead>
+        <tbody>
+          <tr><td>Lagerdimensionsgruppe</td><td><span class="klasse">WMS</span></td><td>Eigene Gruppe anlegen, nicht die vorhandene <code>Ware</code> übernehmen. Aktiv: Standort, Lagerort, Bestandsstatus, Lagerplatz, Ladungsträger · <em>Lagerortverwaltungsprozesse verwenden = Ja</em>. Entscheidend beim Anlegen: Die Haken für <em>finanzielle Bestandsführung</em> bei Standort und Lagerort müssen denen von <code>SiteWH</code> entsprechen — sonst wechselt beim Umstellen die Ebene, auf der der gleitende Durchschnitt gerechnet wird. <code>Ware</code> gehört zur Demodatenbasis und wird von USMF genutzt; ihre Bewertungseinstellungen haben mit CAI1 nichts zu tun.</td></tr>
+          <tr><td>Reservierungshierarchie</td><td><span class="klasse">BatchAbove</span></td><td>Existiert bereits im System und entspricht dem Muster „Charge über Lagerplatz“. Eine eigene Hierarchie bringt keinen Vorteil.</td></tr>
+          <tr><td>Einheitensequenzgruppe</td><td><span class="klasse">KG-GEB</span></td><td>kg → Gebinde → <code>PL</code>. Für alle Roh-, Halb- und Fertigwaren mit Lagereinheit <code>kg</code>.</td></tr>
+          <tr><td>Einheitensequenzgruppe</td><td><span class="klasse">STK-PAL</span></td><td>ea → <code>PL</code>. Für <code>CAI-SET-001</code> mit Lagereinheit <code>ea</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Lagerdimensionsgruppen, Reservierungshierarchien und Einheiten sind mandantenübergreifende Objekte — was hier angelegt wird, sehen auch USMF und die übrigen Mandanten. Die Einheitensequenzgruppen dagegen gehören CAI1 allein.</p>
+    <p class="prose">Die Einheiten stehen: <code>kg</code>, <code>ea</code> und <code>PL</code> (Paletten) waren vorhanden, <code>GEB</code> („Gebinde“, 0 Dezimalstellen) wurde angelegt. Eine Sequenzgruppe ist immer <em>eine</em> Größenleiter, keine Sammlung paralleler Gebindearten — deshalb eine generische Gebindeeinheit statt <code>FASS</code>, <code>SACK</code> und <code>EIMER</code> nebeneinander. Was ein Gebinde fasst, steht nicht an der Einheit, sondern in der artikelspezifischen Umrechnung.</p>
+    <p class="prose">Deutsche Übersetzungen gibt es für keine Einheit im System — die Abfrage auf <code>LanguageId eq 'de'</code> liefert null Sätze. In der deutschen Oberfläche steht daher bei <code>PL</code> „Pallets“. Rein kosmetisch, aber über <code>UnitOfMeasureTranslations</code> nachrüstbar.</p>
+
+    <h3>Artikelspezifische Einheitenumrechnungen <span class="chip chip-ok">angelegt</span></h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Artikel</th><th>Bezeichnung</th><th class="num">1 GEB</th><th class="num">1 PL</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">CAI-ROH-001</span></td><td>Epoxidharz</td><td class="num">200 kg</td><td class="num">4 GEB</td></tr>
+          <tr><td><span class="klasse">CAI-ROH-002</span></td><td>Reaktivverdünner</td><td class="num">200 kg</td><td class="num">4 GEB</td></tr>
+          <tr><td><span class="klasse">CAI-ROH-003</span></td><td>Quarzmehl</td><td class="num">25 kg</td><td class="num">40 GEB</td></tr>
+          <tr><td><span class="klasse">CAI-ROH-004</span></td><td>Kieselsäure</td><td class="num">10 kg</td><td class="num">40 GEB</td></tr>
+          <tr><td><span class="klasse">CAI-ROH-005</span></td><td>Farbpaste</td><td class="num">20 kg</td><td class="num">24 GEB</td></tr>
+          <tr><td><span class="klasse">CAI-ROH-006</span></td><td>Polyamidoamin</td><td class="num">200 kg</td><td class="num">4 GEB</td></tr>
+          <tr><td><span class="klasse">CAI-ROH-007</span></td><td>Beschleuniger</td><td class="num">20 kg</td><td class="num">24 GEB</td></tr>
+          <tr><td><span class="klasse">CAI-FERT-001</span></td><td>Klebstoff 2K Harz</td><td class="num">20 kg</td><td class="num">24 GEB</td></tr>
+          <tr><td><span class="klasse">CAI-FERT-002</span></td><td>Klebstoff 2K Härter</td><td class="num">10 kg</td><td class="num">48 GEB</td></tr>
+          <tr><td><span class="klasse">CAI-SET-001</span></td><td>Klebstoff 2K Set</td><td class="num">kein Gebinde</td><td class="num">16 Sets</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die Gebindegrößen der beiden Fertigwaren folgen der Stückliste <code>B-SET-2K</code>, die im Mandanten bereits aktiv und freigegeben ist: 20 kg Harz auf 10 kg Härter, ein Set also 30 kg im Verhältnis 2:1. Ein Set besteht damit aus genau einem Gebinde je Komponente — gleich große Gebinde für beide Komponenten hätten das Set unteilbar gemacht, weil <code>GEB</code> keine Dezimalstellen führt. Die Palettenmengen im Fertigwarenlager ergeben durchgehend 480 kg: 24 × 20 kg Harz, 48 × 10 kg Härter, 16 × 30 kg als Set.</p>
+    <p class="prose">Angelegt am 31.08.2026 über die Schnittstelle, 19 Sätze für alle zehn Artikel, einzeln zurückgelesen. Die 40 Gebinde je Palette bei der Kieselsäure sind gesetzt, aber nicht belastbar — pyrogene Kieselsäure ist sehr voluminös, 40 Säcke à 10 kg dürften eine Palette sprengen. <code>kg</code> gehört zur Einheitenklasse Masse, <code>GEB</code> und <code>PL</code> zur Klasse Menge — Umrechnungen über Klassengrenzen sind ausschließlich artikelspezifisch möglich, eine generische Regel „1 GEB = 200 kg“ lässt sich gar nicht anlegen. Konvention aus den Demodaten: größere Einheit als <em>von</em>, kleinere als <em>nach</em>, Verhältnis im Faktor, Zähler und Nenner 1, Rundung <em>Nearest</em>.</p>
+    <p class="prose">Nebenbefund für später: Die Einheiten <code>cP</code> für Viskosität, <code>g/cm3</code> für Dichte und <code>Ph</code> existieren bereits — die drei Chargenattribute der Klebstoffproduktion brauchen keine neuen Einheiten.</p>
+
+    <h3>Lagerplatztypen</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Schlüssel</th><th>Bezeichnung</th><th>Besonderheit</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">WE</span></td><td>Wareneingang</td><td>Ziel der Ladungsträger-Registrierung</td></tr>
+          <tr><td><span class="klasse">LAGER</span></td><td>Lagerung</td><td>Fass-, Sack- und Gebindeplätze</td></tr>
+          <tr><td><span class="klasse">BEREIT</span></td><td>Bereitstellung</td><td>In den Parametern als Bereitstellungstyp zu hinterlegen</td></tr>
+          <tr><td><span class="klasse">VERSAND</span></td><td>Endversand</td><td>In den Parametern als Endversandtyp zu hinterlegen</td></tr>
+          <tr><td><span class="klasse">PROD</span></td><td>Produktion</td><td>Vorzone und Abgabe</td></tr>
+          <tr><td><span class="klasse">SPERR</span></td><td>Sperrbereich</td><td>Je Lagerort einer</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Zonen und Lagerplatzprofile</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Lagerort</th><th>Zone</th><th>Profil</th><th>Lagerplatztyp</th><th>Ladungsträger</th><th>Plätze</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">ROH</span></td><td>WE</td><td>WE-LP</td><td>WE</td><td>ja</td><td>1</td></tr>
+          <tr><td><span class="klasse">ROH</span></td><td>FASS</td><td>FASS-LP</td><td>LAGER</td><td>ja</td><td>10</td></tr>
+          <tr><td><span class="klasse">ROH</span></td><td>SACK</td><td>SACK-LP</td><td>LAGER</td><td>ja</td><td>5</td></tr>
+          <tr><td><span class="klasse">ROH</span></td><td>SPERR</td><td>SPERR-LP</td><td>SPERR</td><td>ja</td><td>1</td></tr>
+          <tr><td><span class="klasse">WIP</span></td><td>VORZONE</td><td>VORZONE</td><td>PROD</td><td>nein</td><td>2</td></tr>
+          <tr><td><span class="klasse">WIP</span></td><td>ABGABE</td><td>ABGABE</td><td>PROD</td><td>nein</td><td>2</td></tr>
+          <tr><td><span class="klasse">FERT</span></td><td>GEBINDE</td><td>GEB-LP</td><td>LAGER</td><td>ja</td><td>10</td></tr>
+          <tr><td><span class="klasse">FERT</span></td><td>VERSAND</td><td>VERSAND</td><td>VERSAND</td><td>ja</td><td>1</td></tr>
+          <tr><td><span class="klasse">FERT</span></td><td>SPERR</td><td>SPERR-LP</td><td>SPERR</td><td>ja</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Zonengruppe je Lagerort <code>LAGERART</code>. Lagerplatzformat <code>LAGER</code> nach dem Muster Gang-Regal-Platz, zweistellig mit Bindestrich — also <code>01-02-03</code>. Die Plätze über den Assistenten erzeugen, nicht von Hand.</p>
+    <p class="prose">Von diesem Abschnitt sind <strong>Zonengruppen und Zonen über die Schnittstelle anlegbar</strong> (<code>WarehouseZoneGroups</code>, <code>WarehouseZones</code>). Lagerplatztypen, Lagerplatzprofile, das Lagerplatzformat und die Lagerplätze selbst sind es nicht — die bleiben Oberflächenarbeit.</p>
+    <p class="prose">Bei den Fassplätzen die Chargenmischung ausschließen: ein Platz, eine Charge. Das ist bei Klebstoffrohstoffen die Voraussetzung dafür, dass die Rückverfolgung am Platz nicht verwässert. In der Vorzone dagegen muss gemischt werden dürfen, sonst blockiert die zweite Materialbereitstellung.</p>
+
+    <h3>Arbeitsklassen</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Schlüssel</th><th>Bezeichnung</th><th>Arbeitsauftragstyp</th><th>Gültige Lagerplatztypen</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">WE-EINL</span></td><td>Wareneingang einlagern</td><td>Bestellungen</td><td>WE, LAGER</td></tr>
+          <tr><td><span class="klasse">VK-KOMM</span></td><td>Auftragskommissionierung</td><td>Aufträge</td><td>LAGER, BEREIT, VERSAND</td></tr>
+          <tr><td><span class="klasse">ROH-ENT</span></td><td>Rohmaterialentnahme</td><td>Rohmaterialentnahme</td><td>LAGER, PROD</td></tr>
+          <tr><td><span class="klasse">FERT-EIN</span></td><td>Fertigerzeugnisse einlagern</td><td>Einlagerung von Fertigerzeugnissen</td><td>PROD, LAGER</td></tr>
+          <tr><td><span class="klasse">KUPP-EIN</span></td><td>Kuppel- und Nebenprodukte einlagern</td><td>Einlagerung von Kuppel- und Nebenprodukten</td><td>PROD, LAGER</td></tr>
+          <tr><td><span class="klasse">ZAEHL</span></td><td>Zählung</td><td>Permanente Inventur</td><td>alle</td></tr>
+          <tr><td><span class="klasse">UMLAG</span></td><td>Umlagerung</td><td>Lagerbestandsumlagerung</td><td>alle</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Arbeitspools zur Steuerung, wer was sieht: <code>WE</code> für den Wareneingang, <code>PROD</code> für die Produktionsversorgung, <code>VERSAND</code> für den Warenausgang.</p>
+
+    <h3>Arbeitsvorlagen und Lagerplatzrichtlinien</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Arbeitsvorlage</th><th>Auftragstyp</th><th>Richtlinie Entnahme</th><th>Richtlinie Ablage</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">WE-EINL</span></td><td>Bestellungen</td><td>Wareneingangsplatz</td><td>Freier Platz ohne eingehende Arbeit in FASS oder SACK</td></tr>
+          <tr><td><span class="klasse">VK-KOMM</span></td><td>Aufträge</td><td>FEFO-Chargenreservierung in GEBINDE, Bestandsstatus <code>FREI</code></td><td>Versandzone</td></tr>
+          <tr><td><span class="klasse">ROH-ENT</span></td><td>Rohmaterialentnahme</td><td>FEFO-Chargenreservierung in FASS und SACK, Bestandsstatus <code>FREI</code></td><td>Produktionsvorzone des Auftrags</td></tr>
+          <tr><td><span class="klasse">FERT-EIN</span></td><td>Einlagerung von Fertigerzeugnissen</td><td>Reaktorabgabe</td><td>Freier Platz in GEBINDE</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die FEFO-Strategie in der Entnahmerichtlinie ist der Punkt, an dem sich die Entscheidung „Charge über Lagerplatz“ auszahlt: Ohne sie wäre die Haltbarkeitssteuerung im Lager wirkungslos.</p>
+
+    <h3>Wellenvorlagen, Arbeitsrichtlinien, mobile Menüelemente</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Objekt</th><th>Schlüssel</th><th>Einstellung</th></tr></thead>
+        <tbody>
+          <tr><td>Wellenvorlage</td><td><span class="klasse">VERSAND</span></td><td>Typ Versand · Methoden Erstellen, Zuordnen, Zuteilen, Freigeben — automatisch</td></tr>
+          <tr><td>Wellenvorlage</td><td><span class="klasse">PROD</span></td><td>Typ Produktionsauftrag · für die Rohmaterialentnahme bei Auftragsfreigabe</td></tr>
+          <tr><td>Arbeitsrichtlinie</td><td><span class="klasse">ABGABE-OHNE</span></td><td>Auftragstypen <em>Einlagerung von Fertigerzeugnissen</em> und <em>Einlagerung von Kuppel- und Nebenprodukten</em> auf <em>Nie</em>, begrenzt auf die Plätze der Zone ABGABE. Zwingend, weil dort kein Ladungsträger geführt wird.</td></tr>
+          <tr><td>Menüelement</td><td><span class="klasse">WE-REG</span></td><td>Ladungsträger-Wareneingang und Einlagerung</td></tr>
+          <tr><td>Menüelement</td><td><span class="klasse">KOMM</span></td><td>Systemgesteuerte Kommissionierung, Arbeitspool VERSAND</td></tr>
+          <tr><td>Menüelement</td><td><span class="klasse">ROH-ENT</span></td><td>Rohmaterialentnahme, Arbeitspool PROD</td></tr>
+          <tr><td>Menüelement</td><td><span class="klasse">FERTMELD</span></td><td>Fertigmeldung mit Chargenerfassung</td></tr>
+          <tr><td>Menüelement</td><td><span class="klasse">ZAEHL</span></td><td>Spot-Zählung — der einfachste Testfall für die App</td></tr>
+          <tr><td>Menü</td><td><span class="klasse">CAI1-LAGER</span></td><td>Bündelt die fünf Menüelemente, wird der Arbeitskraft zugeordnet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Der Weg in sieben Schritten</h2>
+    <p class="prose">Die Reihenfolge ist nicht beliebig: Jeder Schritt setzt den vorigen voraus. Die Aufwände sind grobe Größenordnungen für diese Onebox mit zehn Artikeln, nicht für ein Produktivprojekt.</p>
+
+    <div class="traps">
+      <div class="trap">
+        <div class="trap-n">1</div>
+        <div class="trap-body">
+          <h3>Sichern und prüfen <span class="chip chip-ok">erledigt</span></h3>
+          <p>Die WHS-Nummernkreise <code>Lage_62</code> bis <code>Lage_83</code> waren bereits vorhanden, unbenutzt und alle im Format <code>CAI1-######</code>. Am 28.08.2026 auf sprechende Formate gesetzt und einzeln zurückgelesen: <code>LT</code> Ladungsträger, <code>ARB</code> Arbeit mit <code>ARBP</code>, <code>ARBB</code>, <code>ARBE</code>, <code>ARBG</code>, <code>WEL</code> Welle mit <code>WELA</code> und <code>WELE</code>, <code>SDG</code> Sendung, <code>LDG</code> Ladung, <code>FRB</code> Frachtbrief, <code>FRG</code> Freigabe an Lager, <code>CNT</code>, <code>CNTB</code>, <code>CNTP</code> Container, <code>BEH</code> Behälter, <code>CLU</code> Cluster, <code>WE</code> Wareneingang, <code>XDK</code> Cross-Docking, <code>ETI</code> Etikett, <code>LBEL</code> Lagerbeleg. Die Ziffernzahl blieb je Satz unverändert, weil sie an <code>Largest</code> hängt.</p>
+          <p>Offen bleibt: Datenbank-Backup ziehen und in der Funktionsverwaltung prüfen, welche Lagerortverwaltungs-Funktionen aktiv sind.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">2</div>
+        <div class="trap-body">
+          <h3>Globale Stammdaten anlegen <span class="chip chip-info">teilweise erledigt</span></h3>
+          <p>Bestandsstatus <code>FREI</code>, <code>QS</code> und <code>SPERR</code> sind am 31.08.2026 angelegt. Offen: <code>FREI</code> als Standardstatus in den Parametern für Lagerortverwaltung hinterlegen, Lagerdimensionsgruppe prüfen oder anlegen, Einheitensequenzgruppen <code>KG-GEB</code> und <code>STK-PAL</code> definieren. Die Reservierungshierarchie <code>BatchAbove</code> ist bereits vorhanden.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">3</div>
+        <div class="trap-body">
+          <h3>Lagerlayout aufbauen <span class="chip chip-info">4–6 h</span></h3>
+          <p>Zonengruppen, Zonen, Lagerplatztypen, Lagerplatzprofile und Lagerplatzformat nach dem Bauplan oben, dann die 33 Plätze über den Assistenten erzeugen. Die Lagerplatztypen für Bereitstellung und Endversand in den Parametern hinterlegen — ohne sie schlägt die Wellenverarbeitung fehl.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">4</div>
+        <div class="trap-body">
+          <h3>Artikel und Lagerorte umstellen <span class="chip chip-info">2 h</span></h3>
+          <p>Der Weg hängt daran, ob ein Artikel je eine Lagerbuchung hatte. <strong>Artikel ohne Historie</strong> lassen sich direkt umstellen: Gruppe am globalen Produkt leeren, dann am freigegebenen Artikel Gruppe, Hierarchie und Einheitensequenzgruppe setzen — alles über die Schnittstelle.</p>
+          <p><strong>Artikel mit Historie brauchen zwei Stufen.</strong> Ein direkter Wechsel zwischen Nicht-WMS und WMS ist dauerhaft gesperrt, sobald Lagerbuchungen existieren; Ausbuchen und Lagerabschluss ändern daran nichts. Erst auf eine Nicht-WMS-Gruppe <em>mit</em> aktiver Lagerplatzdimension wechseln — <code>SiteWH</code> → <code>SiteWHLoc</code>, beide nicht WMS, die Sperre greift nicht. Danach nimmt das Migrationswerkzeug den Artikel an, denn es verlangt genau diese aktive Lagerplatzdimension in der Quellgruppe. Anträge anlegen, in der Oberfläche prüfen und verarbeiten.</p>
+          <p>Danach über <em>Lagerorteinrichtung aktivieren</em> die drei Lagerorte umstellen und allen Plätzen ein Profil zuordnen. Zuletzt den Bestand mit Lagerplatz, Ladungsträger und Status <code>FREI</code> neu einbuchen — das ist zugleich die Probe, ob die Kette trägt.</p>
+          <p class="why">Stand 31.08.2026: <strong>Die Artikelseite ist fertig.</strong> Alle zehn freigegebenen Artikel stehen auf <code>WMS</code> mit Nachverfolgung <code>Batch-Phy</code>, Reservierungshierarchie <code>BatchAbove</code> und Einheitensequenzgruppe <code>KG-GEB</code> beziehungsweise <code>STK-PAL</code> beim Set. Vier davon direkt, sechs über den zweistufigen Weg mit Ausbuchung (Journal <code>CAI1-000012</code>) und Migrationswerkzeug. Offen ist die Lagerortseite — sie setzt das Layout aus Schritt 3 voraus.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">5</div>
+        <div class="trap-body">
+          <h3>Arbeitsprozesse einrichten <span class="chip chip-info">1–2 Tage</span></h3>
+          <p>Arbeitsklassen, Arbeitspools, Arbeitsvorlagen und Lagerplatzrichtlinien nach dem Bauplan. Für den Abgang die Strategie <em>FEFO-Chargenreservierung</em> nutzen. Wellenvorlagen für Versand und Produktionsauftrag. Die Arbeitsrichtlinie <code>ABGABE-OHNE</code> nicht vergessen — ohne sie scheitert die erste Fertigmeldung.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">6</div>
+        <div class="trap-body">
+          <h3>Produktion anbinden <span class="chip chip-info">1 Tag</span></h3>
+          <p>Je Ressourcengruppe Ausgabelager und Ausgabelagerplatz in der Zone ABGABE setzen, dazu die Produktionsvorzone. Arbeit für die Rohmaterialentnahme entsteht bei der Freigabe des Auftrags und nur für zuvor physisch reservierte Mengen. Für die Fertigmeldung festlegen, ob eine Charge automatisch erzeugt oder erfasst wird. Kuppel- und Nebenprodukte sind eine eigene Auftragsart mit eigenen Regeln.</p>
+        </div>
+      </div>
+
+      <div class="trap">
+        <div class="trap-n">7</div>
+        <div class="trap-body">
+          <h3>Mobile Anwendung anschließen <span class="chip chip-info">halber Tag</span></h3>
+          <p>Menüelemente, Menü <code>CAI1-LAGER</code> und die Arbeitskraft mit Anmeldedaten und Lagerortzuordnung. Die Geräteseite — Zertifikate, Entra-Registrierung, Gerätecode-Anmeldung, QR-Profil — steht vollständig in <code>wma/WMS_App_Setup_Manual.docx</code>; das Installationspaket liegt daneben. Zum Testen reicht <code>ZAEHL</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Seiten ohne Menünavigation</h2>
+    <p class="prose">Alle Adressen nach dem Muster <code>…/?cmp=CAI1&amp;mi=&lt;MenuItem&gt;</code>. Die Bezeichnungen sind die tatsächlichen deutschen Beschriftungen aus den Label-Ressourcen, nicht übersetzt.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Menüelement</th><th>Beschriftung</th><th>Wofür</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>WHSParameters</code></td><td>Parameter für Lagerortverwaltung</td><td>Standard-Bestandsstatus, Nummernkreise, Lagerplatztypen für Bereitstellung und Versand</td></tr>
+          <tr><td><code>EcoResStorageDimensionGroup</code></td><td>Lagerdimensionsgruppen</td><td>Gruppe mit WMS-Kennzeichen</td></tr>
+          <tr><td><code>WHSInventStatus</code></td><td>Bestandsstatus</td><td>FREI · QS · SPERR</td></tr>
+          <tr><td><code>WHSUOMSeqGroupTable</code></td><td>Einheitensequenzgruppen</td><td>KG-GEB, STK-PAL</td></tr>
+          <tr><td><code>InventLocations</code></td><td>Lagerorte</td><td>WMS-Kennzeichen, Qualitätsauftrag für Lagerprozesse</td></tr>
+          <tr><td><code>WHSZoneGroup</code> · <code>WHSZone</code></td><td>Lagerortzonengruppen · Zonen</td><td>Grobgliederung des Lagers</td></tr>
+          <tr><td><code>WHSLocationType</code></td><td>Lagerplatztypen</td><td>WE, LAGER, BEREIT, VERSAND, PROD, SPERR</td></tr>
+          <tr><td><code>WHSLocationProfile</code></td><td>Lagerplatzprofile</td><td>Ladungsträgerführung, Mischbarkeit, Kapazität</td></tr>
+          <tr><td><code>WHSLocationFormat</code></td><td>Lagerplatzformate</td><td>Aufbau der Platznummern</td></tr>
+          <tr><td><code>WMSLocationWizard</code></td><td>Lagerplätze</td><td>Assistent zum Erzeugen der Plätze</td></tr>
+          <tr><td><code>InventTableStorageDimensionGroupChange</code></td><td>Lagerdimensionsgruppe für Artikel ändern</td><td>Artikelumstellung inklusive Validierung</td></tr>
+          <tr><td><code>InventLocationWHSProcessEnablement</code></td><td>Lagerorteinrichtung aktivieren</td><td>Lagerorte auf WMS umstellen</td></tr>
+          <tr><td><code>WHSWorkClass</code> · <code>WHSWorkPool</code></td><td>Arbeitsklassen · Arbeitspools</td><td>Einteilung der Arbeit</td></tr>
+          <tr><td><code>WHSWorkTemplateTable</code></td><td>Arbeitsvorlagen</td><td>Was gearbeitet wird</td></tr>
+          <tr><td><code>WHSLocDirTable</code></td><td>Lagerplatzrichtlinien</td><td>Woher und wohin — hier sitzt FEFO</td></tr>
+          <tr><td><code>WHSWaveTemplateTable</code></td><td>Wellenvorlagen</td><td>Versand und Produktionsauftrag</td></tr>
+          <tr><td><code>WHSWorkPolicy</code></td><td>Arbeitsrichtlinien</td><td>Wo bewusst keine Arbeit entsteht</td></tr>
+          <tr><td><code>WHSRFMenuItem</code> · <code>WHSRFMenu</code></td><td>Menüelemente des mobilen Geräts · Menü</td><td>Bedienung am Gerät</td></tr>
+          <tr><td><code>WHSWorker</code></td><td>Arbeitskraft</td><td>Anmeldung, Lagerortzuordnung, Menü</td></tr>
+          <tr><td><code>WHSLicensePlate</code></td><td>Ladungsträger</td><td>Kontrolle nach dem Einbuchen</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stolpersteine</h2>
+    <div class="traps">
+      <div class="trap">
+        <div class="trap-n">01</div>
+        <div class="trap-body">
+          <h3>Die Schnittstelle hilft hier fast nicht</h3>
+          <p>Von den WMS-Einrichtungsentitäten ist kaum eine für OData freigegeben — Arbeitsklassen, Arbeitsvorlagen, Lagerplatzrichtlinien, Wellenvorlagen, Lagerplatzprofile, Bestandsstatus, Einheitensequenzgruppen, mobile Menüelemente und die Parameter selbst sind ausschließlich über die Oberfläche oder über einen DMF-Import zu befüllen. Der Aufbau ist Handarbeit im Browser.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">02</div>
+        <div class="trap-body">
+          <h3>Das WMS-Kennzeichen ist eine Einbahnstraße</h3>
+          <p>An der Lagerdimensionsgruppe lässt es sich nach dem Speichern nicht mehr ändern. Wer es später doch anders braucht, muss eine neue Gruppe und einen neuen Lagerort anlegen — einen automatischen Weg, Bestand und Einrichtung mitzunehmen, gibt es nicht.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">03</div>
+        <div class="trap-body">
+          <h3>Charge über Lagerplatz heißt: Charge steht vorher fest</h3>
+          <p>Eine Ladung lässt sich nicht für eine Teilmenge freigeben, solange die Dimensionen oberhalb des Lagerplatzes nicht gesetzt sind — die Meldung verlangt, die Zeile zu reservieren und neu anzulegen. Wer das nicht weiß, sucht den Fehler in der Wellenvorlage.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">04</div>
+        <div class="trap-body">
+          <h3>Fertigmeldung auf einen Platz ohne Ladungsträger</h3>
+          <p>Ein Ausgabelagerplatz ohne Ladungsträgerführung ist nur zulässig, wenn für ihn eine Arbeitsrichtlinie existiert, die die Einlagerungsarbeit unterdrückt — für Fertigerzeugnisse und für Kuppel- und Nebenprodukte jeweils getrennt. Genau das leistet <code>ABGABE-OHNE</code> im Bauplan.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">05</div>
+        <div class="trap-body">
+          <h3>Bestandsstatus ist nicht der Chargendispositionscode</h3>
+          <p>Beide sperren, aber an verschiedenen Stellen: Der Bestandsstatus hängt an der Menge am Lagerplatz und steuert die Lagerarbeit, der Dispositionscode hängt an der Charge und steuert Reservierung und Planung. Weil in CAI1 nur <code>SPERR</code> sperrt, liegt die Steuerung der ungeprüften Ware beim Dispositionscode und beim Statusfilter in den Entnahmerichtlinien — nicht beim Status selbst. Drei sperrende Mechanismen auf dieselbe Menge zu legen, wäre der schlechtere Weg: Statussperre und Qualitätsauftrag erzeugen dann zwei Sperrsätze, und die Planung disponiert gesperrten Bestand als fehlend nach.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">06</div>
+        <div class="trap-body">
+          <h3>„Lagerbuchungen offen“ heißt in Wahrheit „Lagerbuchungen vorhanden“</h3>
+          <p>Der Meldungstext beim Gruppenwechsel führt in die Irre. Im Quellcode prüft <code>checkStorageDimGroupWHSChange</code> nur <code>hasInventTrans()</code> — ob überhaupt je eine Lagerbuchung existiert — und verbietet dann jeden Wechsel, bei dem sich das WMS-Kennzeichen der Gruppe ändert. Wer daraufhin den Bestand ausbucht und den Lagerabschluss laufen lässt, verliert Zeit: Die Buchungssätze bleiben, die Sperre auch.</p>
+          <p>Der Ausweg steht in derselben Bedingung. Sie greift nur, wenn sich <em>IsWarehouseWHSEnabled</em> unterscheidet — ein Wechsel zwischen zwei Nicht-WMS-Gruppen ist also erlaubt. Also erst nach <code>SiteWHLoc</code>, das die Lagerplatzdimension aktiviert, und von dort mit dem Migrationswerkzeug nach <code>WMS</code>, das genau diese Dimension in der Quellgruppe voraussetzt. Zwei Sperren, die einander aufheben.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">07</div>
+        <div class="trap-body">
+          <h3>Ein Lagerplatzprofil je Platz, und nur eines</h3>
+          <p>Beim Aktivieren der Lagerorteinrichtung muss jedem Platz genau ein Profil zugeordnet sein. Für Arbeitsrichtlinien gilt dieselbe Strenge in der anderen Richtung: Derselbe Lagerplatz darf nicht in zwei Richtlinien auftauchen.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Was die Umstellung mitbringt — und was nicht</h2>
+    <div class="status-grid">
+      <article class="card card-ok">
+        <span class="chip chip-ok">Wird möglich</span>
+        <h3>Qualitätsauftrag im Lagerprozess</h3>
+        <p>Das Kennzeichen <em>Qualitätsauftrag für Lagerprozesse aktivieren</em> lässt sich nur an WMS-Lagerorten setzen. Damit wird die für CAI1 geplante Chargenfreigabe per Prüfauftrag am Wareneingang und nach der Produktion überhaupt erst erreichbar.</p>
+      </article>
+      <article class="card card-ok">
+        <span class="chip chip-ok">Wird möglich</span>
+        <h3>Sendungen und Ladungen</h3>
+        <p>Beides entsteht erst mit WMS. Die Gefahrgut-Versanddokumente von D365 hängen genau daran — die halbe Voraussetzung wäre damit erfüllt.</p>
+      </article>
+      <article class="card card-part">
+        <span class="chip chip-open">Bleibt offen</span>
+        <h3>Gefahrgutpapiere</h3>
+        <p>Für die Dokumente selbst braucht es zusätzlich das Transportmanagement. Solange das nicht eingerichtet ist, bleiben Sicherheitsdatenblätter und ADR-Papiere außerhalb des Systems — wie bisher festgelegt.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Nächster Schritt</h2>
+    <p class="prose">Schritt 1 ist bis auf das Backup abgearbeitet. Der weitere Aufbau ist Oberflächenarbeit — die WMS-Einrichtung ist über die Schnittstelle nicht erreichbar. Was ich weiterhin übernehmen kann:</p>
+    <ul>
+      <li>Nach jedem Oberflächenschritt zurücklesen und prüfen, ob das Ergebnis wirklich im Mandanten steht — Schreibvorgänge melden hier gelegentlich Erfolg, ohne etwas zu ändern.</li>
+      <li>Den Bestand vor Schritt 4 dokumentieren, damit er nach der Umstellung deckungsgleich wieder eingebucht werden kann.</li>
+      <li>Die Artikelumstellung vorbereiten: Die Entität <code>ReleasedProductStorageDimensionGroupChangeRequests</code> ist im Gegensatz zum Rest der WMS-Einrichtung schreibbar, die Anträge lassen sich also befüllen. Prüfen und Verarbeiten bleibt in der Oberfläche.</li>
+    </ul>
+    <p class="prose">Nächste Entscheidung: Backup ziehen und mit Schritt 2 anfangen — die drei Bestandsstatus sind der erste Handgriff, ohne den keine WMS-Buchung läuft.</p>
+  </section>
+
+  <footer>
+    Belege: Microsoft Learn — <em>Warehouse configuration overview</em>, <em>Reservations in Warehouse management</em>, <em>Release production orders</em>, <em>Work policies</em>, <em>Upgrade warehouse management from AX 2012</em>. Ist-Zustand am 28.08.2026 über OData aus dem Mandanten gelesen, Menüelemente und Beschriftungen aus dem Quellcode-Index und den deutschen Label-Ressourcen. Wird der Bauplan umgesetzt, gehört das Ergebnis nach <code>docs/mandant-cai1.html</code>.
+  </footer>
+
+</div>

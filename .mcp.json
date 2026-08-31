@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "d365fo": {
+      "command": "powershell",
+      "args": ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+               "-File", "C:\\Users\\localadmin\\Desktop\\VibeConfig\\Onebox-Backup-Template\\d365fo-mcp\\start-d365fo-mcp.ps1"]
+    },
+    "microsoft-learn": { "type": "http", "url": "https://learn.microsoft.com/api/mcp" }
+  }
+}
