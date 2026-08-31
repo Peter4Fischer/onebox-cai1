@@ -21,6 +21,16 @@
 > damit die Datei als weitergebbares Template taugt. Die realen Werte der jeweiligen Box
 > stehen in `d365fo-mcp\.env` bzw. in `C:\AOSService\WebRoot\web.config`.
 
+> **Nicht im Git-Repository** (`Peter4Fischer/onebox-cai1`): Vier Dinge sind per `.gitignore`
+> ausgeschlossen, weil sie ein Secret enthalten oder GitHubs 100-MB-Grenze sprengen. Nach einem
+> frischen `git clone` fehlen sie und müssen lokal erzeugt werden:
+> - `d365fo-mcp\.env` — aus `d365fo-mcp\.env.example` kopieren und ausfüllen → **§2.3**
+> - `d365fo-mcp\.venv\` — neu bauen → **§2.1**
+> - `d365-source-index\index.sqlite` (89 MB) — neu bauen mit `build_index.py` → **§4**
+> - `wma\WarehouseManagementApp.msixbundle` (124 MB) — erneut herunterladen → **§5**
+>
+> Im Backup-Ordner (§0) sind sie dagegen enthalten — Backup und Repo sind zwei getrennte Wege.
+
 ---
 
 ## 0. Backup & Restore
@@ -146,7 +156,8 @@ es wird an anderer Stelle korrekt für Query-Zwecke genutzt und muss den Set-Nam
 ```
 
 ### 2.3 `.env` prüfen/anlegen (Credentials)
-Pfad: `d365fo-mcp\.env` (im Backup enthalten). Danach ACL härten
+Pfad: `d365fo-mcp\.env` (im Backup enthalten, **nicht im Git-Repo** — dort liegt nur die
+Vorlage `d365fo-mcp\.env.example` zum Kopieren). Danach ACL härten
 (nur SYSTEM/Administrators/localadmin). Variablen:
 
 | Variable | Wert |
@@ -252,7 +263,8 @@ X++-Quellcode der Onebox liegt unter `C:\AosService\PackagesLocalDirectory\<Mode
    ```powershell
    & 'C:\Program Files\Python313\python.exe' C:\Users\localadmin\Desktop\VibeConfig\Onebox-Backup-Template\d365-source-index\build_index.py
    ```
-   Ergebnis: `d365-source-index\index.sqlite`, Tabelle `elements(type, name, model, package, path)`.
+   Ergebnis: `d365-source-index\index.sqlite` (rund 89 MB, **nicht im Git-Repo** — nach einem
+   Clone immer neu bauen), Tabelle `elements(type, name, model, package, path)`.
    Nach jedem Update/Hotfix der Box neu bauen.
 
 **Verifikation:** Index baut fehlerfrei; Beispielabfrage liefert Elemente.
@@ -263,7 +275,8 @@ X++-Quellcode der Onebox liegt unter `C:\AosService\PackagesLocalDirectory\<Mode
 
 Material im Backup-Ordner `wma\`:
 - `WarehouseManagementApp.msixbundle` — Installer (offizieller Microsoft-App-Center-Download,
-  `aka.ms/wma-windows-official-release`; zuletzt v4.1.4.0)
+  `aka.ms/wma-windows-official-release`; zuletzt v4.1.4.0). **Nicht im Git-Repo** (124 MB,
+  über GitHubs Limit) — bei Bedarf über den obigen Link neu ziehen.
 - `connections.json` — vorkonfigurierte Verbindung (AuthCloud **AzureGlobal**,
   UsernamePassword, Resource = Onebox-URL, Company = Mandant)
 - `WMS_App_Setup_Manual.docx` — Setup-Handbuch
@@ -330,6 +343,12 @@ Service-User). Ohne dieses Mapping → HTTP 403 trotz gültigem Token.
 ---
 
 ## 8. Änderungshistorie
+
+**2026-08-31** — Ablage nach GitHub (`Peter4Fischer/onebox-cai1`, privat). Ergänzt:
+- `.gitignore`: `.env`, `.venv\`, `index.sqlite` (89 MB) und das `.msixbundle` (124 MB, über
+  GitHubs Grenze) bleiben draußen — Hinweis dazu im Kopfblock sowie in §2.3, §4 und §5
+- `d365fo-mcp\.env.example` als Vorlage angelegt, damit nach einem Clone erkennbar ist,
+  welche Variablen der MCP-Server erwartet
 
 **2026-08-17** — Durchlauf auf frischer 10.0.48-Onebox. Ergänzt:
 - §2.0 Python-Installation (frische Box hat weder Python noch winget)
