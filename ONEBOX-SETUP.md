@@ -209,7 +209,17 @@ Danach **CLI-Session neu starten** und die projekt-scoped Server bestätigen.
   das ist der Endpoint zum Diagnostizieren. Vorgehen bei Verbindungsproblemen deshalb
   immer gestaffelt (siehe §2.7).
 - **DNS:** Löst die Box keine öffentlichen Namen auf: `8.8.8.8` als primären DNS auf dem
-  externen Interface setzen (zuletzt „Ethernet 3"), interner `172.27.32.1` als Fallback.
+  externen Interface setzen, den internen DNS als Fallback (zuletzt „Ethernet 3" mit
+  `172.27.32.1`; am `Default Switch` seit 2026-12-27 „Ethernet 4" mit `172.23.80.1`).
+  Am `Default Switch` ist das **Pflicht**: Sein DNS-Proxy liefert für manche Namen „Bad DNS
+  packet" (so bei `github.com`, `git push` scheitert mit „Could not resolve host"), während
+  andere wie `api.anthropic.com` funktionieren. Prüfen und setzen:
+  ```powershell
+  Resolve-DnsName github.com -DnsOnly                     # Fehler? Dann:
+  Set-DnsClientServerAddress -InterfaceAlias '<Adapter>' -ServerAddresses '8.8.8.8','<Gateway>'
+  ```
+  Der Gateway des `Default Switch` wechselt mit Host-Neustarts; der Fallback veraltet dann,
+  `8.8.8.8` trägt weiter.
 - **Mehrere Oneboxen parallel:** Der Server unterstützt Profile
   (`d365fo_create_profile`, `d365fo_set_default_profile`, `profile`-Parameter an allen Tools).
   Pro Umgebung ein Profil mit eigener `baseUrl` + eigenem `credentialSource` anlegen statt
