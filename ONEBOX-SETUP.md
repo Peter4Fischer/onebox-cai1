@@ -9,7 +9,8 @@
 > **Verifikations-Schritt**. Schritte, die **der Benutzer manuell** machen muss
 > (Portale, D365-UI), sind in **§6** zusammengefasst — dem Benutzer frühzeitig sagen,
 > damit er sie parallel erledigen kann.
-> Zuletzt aktualisiert: 2026-08-17 (Onebox 10.0.48).
+> Zuletzt aktualisiert: 2026-10-25 (Grundsetup verifiziert auf Onebox 10.0.48;
+> §8 „Umzug mit Datenübernahme“ ergänzt).
 
 > **Basisordner:** Alle Codeblöcke unten gehen von
 > `C:\Users\localadmin\Desktop\VibeConfig\Onebox-Backup-Template\` aus.
@@ -42,6 +43,9 @@ inkl. dieser Datei. Diesen einen Ordner extern sichern (OneDrive/Netzlaufwerk/Re
 (Unterstruktur ist identisch), dann hier bei §1 weiter. Der Zielort ist frei wählbar —
 die `*.ps1`-Skripte finden sich selbst; anzupassen sind nur die Pfade in `.mcp.json`
 und in den Codeblöcken dieser Datei.
+
+**Umzug mit Datenübernahme** — neuer Host-PC, frische VHD einer neueren Version,
+gleicher Datenbestand (Mandant, Einrichtung, gebuchte Belege): → **§8**.
 
 Inhalt des Backups:
 
@@ -342,7 +346,439 @@ Service-User). Ohne dieses Mapping → HTTP 403 trotz gültigem Token.
 
 ---
 
-## 8. Änderungshistorie
+## 8. Umzug auf eine neue Box mit Datenübernahme
+
+> **Nicht Teil des Grundsetups.** Dieser Abschnitt beschreibt den Fall: **neuer Host-PC,
+> frische VHD einer neueren Version, derselbe Datenbestand** — Mandant, Einrichtung und
+> gebuchte Belege sollen mitkommen. Reihenfolge **8.1 → 8.8**; die Werkzeugkette danach
+> einmal über §1–§5.
+>
+> ⚠️ Geschrieben am 2026-10-25 für den Sprung **10.0.48 → 10.0.49**, in dieser Form **noch
+> nicht durchlaufen**. Die SQL-Blöcke sind Standardprozeduren, die Reihenfolge ist aus der
+> Microsoft-Doku abgeleitet. Beim ersten echten Durchlauf korrigieren und die
+> Änderungshistorie ergänzen.
+
+### 8.0 Zwei Wege — und welcher wann
+
+| Weg | Vorgehen | Dafür | Dagegen |
+|---|---|---|---|
+| **1 — Neue VHD + AxDB einspielen** | frische Ziel-VHD aufsetzen, `.bak` der alten AxDB restoren, Vollsynchronisierung | Zielversion von Anfang an sauber, kein Update-Paket nötig | die Datenübernahme ist der riskante Teil; versionsspezifische Datenupgrade-Skripte laufen **nicht** mit (→ 8.9) |
+| **2 — Alte VHD mitnehmen + Update** | vorhandenes VHD auf den neuen Host kopieren, Binär-Update-Paket per `AXUpdateInstaller` anwenden | keine Datenübernahme, also kein Datenrisiko; vollständiger Update-Pfad inklusive Datenupgrade | Update-Paket aus der LCS Shared Asset Library nötig, Paketanwendung auf einer Onebox ist fummelig |
+
+Unten steht **Weg 1** (8.1–8.9). Wenn die Zielversion zweitrangig ist und nur der Rechner
+wechselt, ist Weg 2 der ruhigere — ohne Update-Paket beschrieben in **8.10**, mit Update auf
+10.0.50 in **8.11** (der für den Notebook-Wechsel gewählte Weg).
+
+**Kein `bacpac` nötig:** Quelle und Ziel sind beide **SQL Server**, also genügt ein normales
+`.bak` — um ein Vielfaches schneller. Der `SqlPackage`/bacpac-Weg der Microsoft-Doku gilt für
+Tier-2-Umgebungen (Azure SQL) als Quelle, nicht für Onebox → Onebox.
+
+### 8.1 Host-PC
+
+- **RAM 32 GB**, davon **24–28 GB fest** der VM zuweisen. **Dynamischen Arbeitsspeicher aus** —
+  der AOS verträgt Ballooning schlecht. 16 GB laufen, aber zäh.
+- **NVMe-SSD, ~700 GB frei**: VHD-Teile, entpacktes VHD und `.bak` liegen zeitweise
+  gleichzeitig auf der Platte.
+- **Hyper-V-Rolle**; VM als **Generation 1** (die Onebox-VHDs sind Gen-1), 8 vCPU, Netzwerk
+  über den `Default Switch` (Begründung in 8.10).
+- Prüfpunkte abschalten: `Set-VM -Name <VM> -CheckpointType Disabled`
+- Verschachtelte Virtualisierung braucht nur Commerce-POS → hier nicht nötig.
+
+### 8.2 Auf der alten Box sichern — vor dem Abschalten
+
+1. **AxDB sichern:**
+   ```sql
+   BACKUP DATABASE AxDB TO DISK='C:\Temp\AxDB_10.0.48_CAI1.bak'
+     WITH COMPRESSION, INIT, STATS = 5;
+   ```
+   Die 10.0.48-VM hat **nur Laufwerk `C:`** (kein `D:`). AxDB belegt Stand 2026-12-19 rund
+   5 GB, komprimiert wird das `.bak` etwa 1 GB — passt trotz knappem `C:` (~13 GB frei).
+   Ordner `C:\Temp` vorher anlegen; das SQL-Dienstkonto braucht Schreibrecht darauf.
+2. **Entra-App-ID notieren** aus `C:\AOSService\WebRoot\web.config` → Eintrag `Aad.Realm`
+   (10.0.48-Box, Stand 2026-12-19: `71d055ef-64e3-4305-ab4c-0628520ca797`, ohne `spn:`).
+   **Wichtigster Einzelschritt des ganzen Umzugs** — Begründung in 8.4.
+3. **Backup-Ordner und Repo** nach §0 sichern. Die `d365fo-mcp\.env` dabei **mitnehmen**
+   (enthält das Client-Secret, Ablage entsprechend schützen).
+4. Optional: deutsche Label-Dateien aus
+   `C:\AOSService\PackagesLocalDirectory\*\*\AxLabelFile\LabelResources\de\*.txt` sichern —
+   dann steht die Label-Rückwärtssuche auf der neuen Box sofort bereit, ohne auf den Index zu
+   warten.
+5. ⚠️ **Eigene X++-Modelle:** Modellordner aus `PackagesLocalDirectory` mitnehmen. Fehlen auf
+   der Zielbox die Metadaten zu einer **Tabellenerweiterung mit Daten**, löscht die
+   Vollsynchronisierung die Spalten **samt Inhalt** — der einzige Schritt dieser Liste, der
+   still zerstörend wirkt. Bei CAI1 als reinem Konfigurationsmandanten nicht relevant.
+
+### 8.3 VHD beschaffen und VM bauen
+
+1. LCS → **Shared asset library** → Asset-Typ **Downloadable VHD** → alle Teile der
+   Zielversion herunterladen (z. B. alle Dateien, die mit „VHD - 10.0.49" beginnen).
+   **Vorher prüfen, ob es sie überhaupt gibt** — nicht jede Version wird als VHD
+   veröffentlicht. Falls nicht: nächstniedrigere nehmen und das Zielversions-Update anwenden,
+   oder gleich Weg 2 aus 8.0.
+2. Die heruntergeladene `.exe` ausführen, Lizenz bestätigen, VHD entpacken.
+3. VM anlegen (Gen 1, „vorhandene virtuelle Festplatte verwenden"), starten, anmelden mit
+   **`localadmin` / `pass@word1`**.
+
+> **LCS-Zugang:** Der Projektanlage-Freeze vom 16.02.2026 betrifft nur das *Anlegen neuer*
+> Projekte. Bestehende Projekte und die Shared Asset Library bleiben nutzbar.
+
+### 8.4 Erstinbetriebnahme — hier liegt die Zeitersparnis
+
+Neuere VHDs sind nach dem ersten Start **noch nicht lauffähig**: Der AOS braucht erst
+Zertifikate und eine Entra-App-Registrierung.
+
+1. Desktop-Verknüpfung **„Generate Self-Signed Certificates"** → **als Administrator
+   ausführen**. Das Skript fragt eine **Application (client) ID** — hier die **ID aus 8.2
+   Schritt 2** angeben.
+2. `C:\AOSService\PackagesLocalDirectory\Bin\AdminUserProvisioning.exe` ausführen,
+   **dieselbe Admin-E-Mail wie auf der alten Box**.
+3. Verifikation: `https://usnconeboxax1aos.cloud.onebox.dynamics.com` öffnet sich und zeigt
+   die leere Standard-Demoumgebung.
+
+**Warum dieselbe App-ID:**
+
+- Die Redirect-URIs der App zeigen auf genau diese URL — und **die Basis-URL ist bei jeder
+  Onebox identisch**, also passen sie unverändert. `D365FO_BASE_URL` in der `.env` bleibt gleich.
+- Das Client-Secret aus der gesicherten `.env` gilt weiter → **§6.1 entfällt**.
+- Das Mapping in `SYSAADCLIENTTABLE` reist in der AxDB mit → **§6.2 entfällt**.
+
+Mit einer **neuen** App-ID müssten Sie beides erneut erledigen und zusätzlich
+`D365FO_CLIENT_ID` in der `.env` nachziehen.
+
+### 8.5 Datenbank übernehmen
+
+**Dienste stoppen**, sonst greift der AOS während Restore und Sync zu. Dienstnamen variieren
+je Version, deshalb über die Anzeigenamen filtern:
+
+```powershell
+Stop-Service -Name W3SVC, DynamicsAxBatch -Force
+Get-Service | Where-Object DisplayName -like '*Data Import Export Framework*' | Stop-Service -Force
+Get-Service | Where-Object DisplayName -like '*Management Reporter*' | Stop-Service -Force
+```
+
+⚠️ Ein Neustart der VM startet diese Dienste wieder — zwischen Restore und Vollsync **nicht
+neu starten**.
+
+**Restore unter neuem Namen**, die frische AxDB bleibt als Rückfallebene stehen (entspricht
+Microsofts Empfehlung „keep a copy of the existing AxDB … import under a new name"):
+
+```sql
+RESTORE FILELISTONLY FROM DISK='C:\Temp\AxDB_10.0.48_CAI1.bak';   -- logische Dateinamen ablesen
+SELECT physical_name FROM sys.master_files WHERE DB_NAME(database_id)='AxDB';  -- Zielordner
+
+RESTORE DATABASE AxDB_fromOld FROM DISK='C:\Temp\AxDB_10.0.48_CAI1.bak'
+  WITH MOVE 'AXDBBuild_Data' TO '<Zielordner>\AxDB_fromOld.mdf',
+       MOVE 'AXDBBuild_Log'  TO '<Zielordner>\AxDB_fromOld_log.ldf',
+       RECOVERY, STATS = 5;
+```
+
+Die logischen Namen stammen aus dem `.bak`, also von der alten Box: dort `AXDBBuild_Data` /
+`AXDBBuild_Log` (nicht `AxDB`/`AxDB_log`). Den Zielordner von der **neuen** Box nehmen — auf
+der 10.0.48-VM war es `C:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA`.
+
+**Tauschen und die verwaiste SQL-Anmeldung reparieren** — `axdbadmin` hat auf der neuen Box
+eine andere SID:
+
+```sql
+ALTER DATABASE AxDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+ALTER DATABASE AxDB MODIFY NAME = AxDB_Fresh;
+ALTER DATABASE AxDB_Fresh SET MULTI_USER;
+ALTER DATABASE AxDB_fromOld MODIFY NAME = AxDB;
+GO
+USE AxDB;
+ALTER USER axdbadmin WITH LOGIN = axdbadmin;
+```
+
+**Vollsynchronisierung** — der Schritt, ohne den nichts funktioniert. Er hebt das Schema der
+eingespielten Datenbank auf die Metadaten der neuen Version. Microsoft dazu ausdrücklich:
+*„To ensure that imported data is compatible with the metadata, you must trigger a full
+database synchronization from Visual Studio."*
+
+Visual Studio **als Administrator** starten → **Extensions → Dynamics 365 → Synchronize
+database** → Vollsynchronisierung. Dauer 30–90 Minuten, **nicht abbrechen**. (In älteren
+VS-Versionen liegt das Menü `Dynamics 365` direkt in der Menüleiste.)
+
+⚠️ **Variante ohne Visual Studio** — Parameter vor dem Lauf prüfen, **nicht verifiziert**;
+das Passwort steht in `web.config` → `DataAccess.SqlPwd`:
+
+```
+C:\AOSService\PackagesLocalDirectory\Bin\Microsoft.Dynamics.AX.Deployment.Setup.exe ^
+  --metadatadir C:\AOSService\PackagesLocalDirectory ^
+  --bindir      C:\AOSService\PackagesLocalDirectory\Bin ^
+  --sqlserver . --sqldatabase AxDB ^
+  --sqluser axdbadmin --sqlpwd <aus web.config> ^
+  --setupmode sync --syncmode fullall --isazuresql false
+```
+
+**Dienste starten und Admin ausrichten:**
+
+```powershell
+Start-Service -Name DynamicsAxBatch, W3SVC
+iisreset
+```
+
+Danach `AdminUserProvisioning.exe` **noch einmal** laufen lassen — das richtet den
+Admin-Datensatz der eingespielten Datenbank auf die `web.config` der neuen Box aus.
+
+### 8.6 Nacharbeiten an der eingespielten Datenbank
+
+Microsoft nennt diese Punkte ausdrücklich für eingespielte Datenbanken:
+
+- **Batch-Server wieder in die Batch-Gruppen** aufnehmen — die Datenbank kennt noch den
+  Rechnernamen der alten Box. Lesend prüfen und mit `hostname` vergleichen:
+  ```sql
+  SELECT SERVERID, MAXBATCHSESSIONS FROM SYSSERVERCONFIG;
+  ```
+  Korrektur über *Systemverwaltung → Einrichtung → Serverkonfiguration* — **nicht per SQL**
+  (Regel „nur lesen" in `CLAUDE.md`).
+- **Batch-Aufträge** auf Status *Wartend* setzen.
+- **E-Mail-Versand und Integrationen** prüfen und bei Bedarf abschalten.
+- **`DYNAMICSXREFDB` nicht übernehmen** — die Kreuzreferenzdatenbank gehört zu den Metadaten
+  der neuen Version und wird dort neu aufgebaut. Nur `AxDB` wandert mit.
+- **Dateianlagen** stichprobenartig öffnen, falls welche hinterlegt wurden.
+
+### 8.7 Werkzeugkette
+
+§1 bis §5 dieser Datei abarbeiten. Drei Abweichungen gegenüber einer frisch deployten Box:
+
+- **§4 Quellcode-Index ist Pflicht, nicht optional** — `index.sqlite` der alten Box gehört zur
+  alten Version und ist nach dem Versionswechsel falsch. Neu bauen.
+- **VS Code und Claude Code installieren** — eine frische VHD hat beides nicht.
+- **§1 PerfCounter-Fix** nur bei tatsächlichen Nummernkreis-Fehlern; auf einer neueren Version
+  kann der Bug behoben sein.
+
+### 8.8 Abnahme — zusätzlich zu §7
+
+1. `d365fo_query_entities` auf `LegalEntities` → **der Mandant ist dabei** (CAI1).
+2. Die gebuchte Probebuchung der Finanzbuchhaltung ist sichtbar (Beleg **und**
+   Sachkontenumsätze).
+3. Lagerortverwaltung: alle drei Lagerorte stehen weiter auf WMS, Artikel tragen die
+   Nachverfolgungsdimensionsgruppe `Batch-Phy`. Der WMS-Bauplan darf nicht stillschweigend
+   zurückgefallen sein.
+4. Nummernkreis-Testbuchung mit `CAI1_`-Präfix erzeugt einen Beleg.
+5. Eine Bestandsbuchung ansehen: Chargen und Ladungsträger sind vorhanden.
+
+### 8.9 Zwei Risiken, ehrlich benannt
+
+**Die Vollsynchronisierung holt nicht garantiert alles.** Microsofts dokumentierter Weg für
+Entwicklungsumgebungen mit abweichender Binärversion ist genau dieser Sync — *„either a build
+and a database synchronization (for a development environment), or a deployment"*. Er führt
+aber **keine versionsspezifischen Datenupgrade-Skripte** aus, die beim regulären Paket-Update
+mitlaufen. Für einen Konfigurationsmandanten ohne Fremdcode ist das praktisch unkritisch;
+wenn hinterher etwas schief aussieht, ist das Nachfahren des Deployable Package der
+Zielversion die Reparatur.
+
+**Mehrere Versionssprünge auf einmal sind riskanter als einer.** 10.0.48 → 10.0.49 ist ein
+Sprung und unproblematisch. Bei einer deutlich älteren Datenbank lieber einen Zwischenschritt
+einlegen.
+
+### 8.10 Gleiche VHD auf neuen Host — ohne Versionswechsel
+
+> Weg 2 aus 8.0 **ohne** Update-Paket: Nur der Rechner wechselt, die VM bleibt dieselbe.
+> Kein Restore, keine Vollsynchronisierung. Rechnername (`dvhd10048vm`) und Basis-URL bleiben
+> gleich, deshalb gelten Entra-App, Zertifikate, Client-Secret, `.env`, `SYSSERVERCONFIG` und
+> `index.sqlite` unverändert weiter. §6, `AdminUserProvisioning` und die Nacharbeiten aus 8.6
+> entfallen.
+>
+> ⚠️ Geschrieben am 2026-12-19, **noch nicht durchlaufen**.
+
+**Vorher in der VM: Windows-Testlizenz prüfen.** Die Onebox läuft auf Windows Server 2022
+**Evaluation**. Nach Ablauf meldet `slmgr /xpr` „Notification mode", und Windows fährt
+in diesem Zustand nach einiger Zeit selbst herunter. Stand 2026-12-19: abgelaufen, **5 Rearms**
+übrig (`slmgr /dlv`). In einer Administrator-Konsole:
+
+```powershell
+slmgr /rearm
+Restart-Computer
+slmgr /xpr      # danach: Ablaufdatum ~180 Tage in der Zukunft
+```
+
+**Auf dem alten Host:**
+
+1. Optional als Rückfallebene: AxDB-Backup und Backup-Ordner wie in 8.2 Schritt 1 und 3.
+   `C:` in der VM ist knapp (150-GB-Platte, ~13 GB frei) — das `.bak` auf eine Freigabe oder
+   externe Platte schreiben, nicht nach `C:`.
+2. VM **normal herunterfahren**. Nicht *Speichern*: Ein gespeicherter Zustand lässt sich auf
+   einem Host mit anderer CPU oft nicht fortsetzen.
+3. ⚠️ **Prüfpunkte auflösen.** Gibt es welche, liegen die neuesten Daten in `.avhd`-/`.avhdx`-
+   Dateien neben der VHD — wer nur die `.vhd` kopiert, verliert alles seit dem ersten
+   Prüfpunkt. `.avhd`-Dateien **nie von Hand löschen oder umbenennen**, die Kette bricht.
+   Stand 2026-12-19 (nach Löschen eines Prüfpunkts) hängen an `FinandOps10.0.48.vhd`
+   (150 GB, voll ausgedehnt) **drei** `.avhd` mit zusammen ~143 GB, Prüfpunkte *Automatischer
+   Prüfpunkt* (03.08.), *Initial Setup* (04.08.), *Mandant CAI1 initial* (19.08.); die VM
+   schreibt in `…_2AA1DB1F-….avhd` — die ganze CAI1-Einrichtung steckt in der Kette. Löschen
+   bei laufender VM geht, das Zusammenführen läuft im Hintergrund (Spalte *Status*). Prüfen —
+   in **PowerShell als Administrator auf dem Host**, nicht in cmd und nicht in der VM:
+   ```powershell
+   Get-VMSnapshot -VMName <VM> | Select-Object Name, CreationTime, ParentSnapshotName
+   (Get-VM <VM>).HardDrives.Path            # die gerade beschriebene Datei
+   Get-VHD <Pfad von oben> | Select-Object Path, ParentPath
+   ```
+   Dann einer von zwei Wegen, VM jeweils **aus**:
+   - **Zusammenführen** — erst alle Dateien auf eine externe Platte sichern, dann
+     `Get-VMSnapshot -VMName <VM> | Remove-VMSnapshot`, warten, bis der Status *Wird
+     zusammengeführt* verschwunden ist und nur noch die `.vhd` übrig bleibt. Die `.vhd` ist
+     bereits 150 GB groß und wächst nicht weiter; am Ende sind rund 140 GB frei.
+   - **Prüfpunkte behalten** — `Export-VM -Name <VM> -Path <Ziel>` nimmt die ganze Kette samt
+     Prüfpunktbaum mit; auf dem neuen Host importieren.
+4. **Hyper-V-Manager → Exportieren** (nimmt Konfiguration und Datenträger mit) oder nur die
+   VHD-Datei kopieren. Prüfsumme auf beiden Seiten vergleichen:
+   ```powershell
+   Get-FileHash <Pfad>\*.vhd -Algorithm SHA256
+   ```
+
+**Auf dem neuen Host** (Anforderungen wie 8.1):
+
+1. Hyper-V-Rolle aktivieren.
+2. VM **importieren** (Option „Kopieren — neue eindeutige ID") oder neu anlegen:
+   **Generation 1**, „vorhandene virtuelle Festplatte verwenden".
+3. **Netzwerkadapter an den `Default Switch` hängen** (VM-Einstellungen → Netzwerkkarte).
+   Der Switch des alten Hosts existiert hier nicht, die VM hat sonst kein Netz. Beim Umzug am
+   2026-12-26 lief die VM erst nach dem Wechsel auf den `Default Switch` mit Internet und
+   D365-Zugriff. Der `Default Switch` arbeitet per NAT über die jeweils aktive Verbindung des
+   Hosts, auch über WLAN — ein externer Switch muss dagegen an den richtigen physischen
+   Adapter gebunden sein und macht auf WLAN-Adaptern oft Probleme. Einschränkung: Die
+   VM-Adresse wechselt mit jedem Host-Neustart; für die Onebox egal, weil D365, SQL und
+   MCP-Server alle innerhalb der VM laufen. Erst wenn der Host oder ein anderes Gerät die VM
+   unter fester Adresse erreichen soll, braucht es einen externen Switch.
+4. Arbeitsspeicher **fest**, dynamischen Arbeitsspeicher aus. Bisher waren knapp 12 GB
+   zugewiesen; wenn der Host es hergibt, 24–28 GB.
+5. `Set-VM -Name <VM> -CheckpointType Disabled`
+
+**Erster Start:**
+
+1. Anmelden, einmal `iisreset`, dann
+   `https://usnconeboxax1aos.cloud.onebox.dynamics.com/?cmp=CAI1` öffnen.
+2. MCP: `d365fo_test_connection`, danach CAI1 lesend abfragen.
+3. Abnahme wie 8.8 (Probebuchung, drei Lagerorte auf WMS, Chargen und Ladungsträger).
+
+**Host ohne Hyper-V** (Windows Home, VMware, VirtualBox): Die VHD läuft grundsätzlich auch
+dort, braucht aber Treiber- und Netzwerkanpassungen. Wenn möglich bei Hyper-V bleiben.
+
+### 8.11 Alte VHD mitnehmen und auf 10.0.50 updaten
+
+> **Gewählter Weg für den Notebook-Wechsel** (Festlegung 2026-12-19): Weg 2 aus 8.0 — die
+> 10.0.48-VHD wandert per 8.10 auf den neuen Host und wird dort per Service Update auf
+> 10.0.50 gehoben. Keine Datenübernahme, das Paket bringt die Datenupgrade-Skripte mit
+> (anders als Weg 1, siehe 8.9).
+>
+> ⚠️ Geschrieben am 2026-12-19, **noch nicht durchlaufen**. Quelle des Updateablaufs:
+> [Install deployable packages from the command line](https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/deployment/install-deployable-package).
+
+**Zeitpunkt.** Laut [Service update availability](https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/get-started/public-preview-releases):
+
+| Version | GA (Self-Update) | Supportende |
+|---|---|---|
+| 10.0.48 | 05.06.2026 | **16.02.2027** |
+| 10.0.50 | **22.12.2026** | 20.08.2027 |
+
+Vor dem GA-Termin gibt es 10.0.50 nur als Vorschau — auf die GA-Version warten. Service
+Updates sind kumulativ, der Sprung über 10.0.49 hinweg ist üblich.
+
+**Zwei Abhängigkeiten, die die Reihenfolge erzwingen:**
+
+- **Platz:** `C:` in der VM hat ~13 GB frei (150-GB-Platte, voll belegt). Paket entpacken
+  und die Sicherungen des Runbooks brauchen ein Vielfaches — das Update bräche mittendrin ab.
+  Die Platte muss auf dem neuen Host **vergrößert** werden.
+- **Prüfpunkte:** Eine Platte mit Prüfpunkten lässt sich nicht vergrößern. Die Kette aus 8.10
+  Schritt 3 muss also **zusammengeführt** werden, Export mit Prüfpunkten scheidet aus.
+
+**Ablauf:**
+
+1. **Umzug nach 8.10** — Rearm, VM aus, alle Dateien extern sichern, Prüfpunktunterstruktur
+   löschen (Zusammenführen abwarten), `.vhd` kopieren, Prüfsumme, VM auf neuem Host anlegen.
+2. **Platte vergrößern** — VM aus, PowerShell als Administrator auf dem Host:
+   ```powershell
+   Resize-VHD -Path "<Pfad>\FinandOps10.0.48.vhd" -SizeBytes 250GB
+   ```
+   In der VM: Datenträgerverwaltung (`diskmgmt.msc`) → `C:` → **Volume erweitern**.
+3. **Auf 10.0.48 abnehmen** (8.8) — *vor* dem Update, damit ein späterer Fehler eindeutig dem
+   Update oder dem Umzug zuzuordnen ist.
+4. **Rückfallebene:** AxDB-Backup nach 8.2 Schritt 1 und **ein** Prüfpunkt „vor Update
+   10.0.50". Nach erfolgreichem Update wieder löschen, sonst wächst eine neue `.avhd`.
+5. **Paket holen:** LCS → Shared asset library → **Software deployable package** →
+   Service-Update-Paket 10.0.50 (genauen Namen dort ablesen). In der VM nach `C:\Temp\`
+   (kein Benutzerordner), Rechtsklick → Eigenschaften → **Zulassen**, dann entpacken.
+6. **Installieren** — im entpackten Ordner, PowerShell als Administrator. Vorher
+   **`DefaultTopologyData.xml` anpassen**: `<Name>` = Rechnername, `<ServiceModelList>` = alle
+   Dienste, die `.\AXUpdateInstaller.exe list` als installiert meldet (Details in der
+   Änderungshistorie vom 2026-12-26). Visual Studio schließen. Dann:
+   ```powershell
+   .\AXUpdateInstaller.exe generate -runbookid="OneBoxDev" -topologyfile="DefaultTopologyData.xml" -servicemodelfile="DefaultServiceModelData.xml" -runbookfile="OneBoxDev-runbook.xml"
+   .\AXUpdateInstaller.exe import -runbookfile="OneBoxDev-runbook.xml"
+   .\AXUpdateInstaller.exe list
+   .\AXUpdateInstaller.exe execute -runbookid="OneBoxDev"
+   ```
+   Dauer: mehrere Stunden, VM dabei **nicht neu starten**. Manuelle Schritte im Runbook
+   erledigen und mit `-setstepcomplete=<Nr>` quittieren; gescheiterte Schritte mit
+   `execute -runbookid="OneBoxDev" -rerunstep=<Nr>` wiederholen. Synchronisierungsfehler stehen
+   in `C:\AOSService\Scripts\dbsync.error.txt`. Runbook danach exportieren und außerhalb der VM
+   aufheben:
+   ```powershell
+   .\AXUpdateInstaller.exe export -runbookid="OneBoxDev" -runbookfile="OneBoxDev-runbook.xml"
+   ```
+7. **Nacharbeiten:**
+   - §4 **Quellcode-Index neu bauen** — der alte gehört zu 10.0.48.
+   - §1 **PerfCounter-Fix** prüfen — das Update kann die gepatchten DLLs ersetzen; erst bei
+     tatsächlichen Nummernkreis-Fehlern erneut anwenden.
+   - Kein Build nötig: CAI1 hat keine eigenen X++-Modelle. Die VS-Entwicklungswerkzeuge
+     aktualisiert das Paket selbst.
+   - Versionsangaben in `CLAUDE.md` (Abschnitt *Umgebung*) nachziehen.
+8. **Abnahme** wie 8.8 wiederholen, dann den Prüfpunkt aus Schritt 4 löschen.
+
+---
+
+## 9. Änderungshistorie
+
+**2026-12-26** — Erster Teildurchlauf von §8.10 auf dem neuen Notebook: VM ohne Netz, bis der
+Adapter auf den `Default Switch` umgestellt war. §8.10 Schritt 1/3 entsprechend korrigiert
+(`Default Switch` statt externem Switch). §8.11 Schritte 1–3 erledigt: Platte auf 250 GB
+vergrößert (114 GB frei), Testlizenz bis 17.06.2027 verlängert, VM mit 16 GB RAM / 8 vCPU.
+Abnahme auf 10.0.48 bestanden: CAI1 per OData lesbar (erster `d365fo_test_connection` nach
+Kaltstart `false`, Wiederholung `true`), Journal `CAI1-000001` gebucht, 9 Hauptbuchbelege,
+`FERT`/`ROH`/`WIP` auf WMS, alle 10 Artikel `Batch-Phy`, 11 Chargen, 14 Ladungsträger,
+10 Bestandszeilen, Batch-Server `dvhd10048vm` unverändert.
+
+**2026-12-26** — §8.11 Schritte 4–6 durchlaufen, **Update auf 10.0.50 erfolgreich**
+(Anwendung 10.0.50, Plattform 7.0.8358.21, Build 10.0.2919.42). Erkenntnisse:
+- AxDB-Backup vor dem Update: 15 s, 1,81 GB, `RESTORE VERIFYONLY` gültig.
+- Paket `FinanceAndOperations_10.0.2919.42_Application.zip` (6 GB, Typ
+  `PlatAppBinaryHotfixPackage`) war per Zone.Identifier gesperrt → `Unblock-File`. Entpacken
+  mit `tar.exe -xf` in 83 s (7,8 GB, 17.380 Dateien); `Expand-Archive` ist dafür zu langsam.
+- **`DefaultTopologyData.xml` muss angepasst werden** — ab Werk steht dort `localhost` mit nur
+  `AOSService`/`DevToolsService`. Rechnername (`$env:COMPUTERNAME`) und alle Dienste aus
+  `AXUpdateInstaller.exe list` eintragen: ALMService, AOSService, BIService, DevToolsService,
+  DIXFService, MROneBox, PerfSDK, ReportingService. Runbook danach: 44 Schritte plus
+  Rückbauschritte.
+- DB-Sync (Schritt 20) lief ohne Fehler; das Sync-Log meldet entfernte Tabellen — nur
+  Test-/Beispieltabellen (`Aif…Test…`, `Xpp…Test…`), keine CAI1-Daten.
+- **Schritt 25 (VSIX der Entwicklerwerkzeuge) scheiterte** mit „Cannot create a stable subkey
+  under a volatile parent key" (Log `%TEMP%\dd_VSIXInstaller_*.log`), nachdem die neue
+  Erweiterung schon eingetragen war. `execute -runbookid="OneBoxDev" -rerunstep=25` lief ohne
+  Neustart durch und führte die Schritte 26–44 gleich mit aus.
+- `BIService` bleibt auf 7.0.7996.43 — der Runbook enthält dafür keinen Updateschritt.
+- Nach dem Update: erste MCP-Aufrufe `false`/Versionsfehler (AOS kalt), nach einer
+  OData-Abfrage beide grün. Abnahme wie vor dem Update bestanden.
+- 2026-12-27: Quellcode-Index neu gebaut (§4) in 30 s — 245.346 Elemente statt 239.747,
+  +2.861 Klassen, +481 Tabellen, neues Paket `CostEngine`, keines entfallen. Alter Index als
+  `d365-source-index\index_10.0.48.sqlite` aufgehoben (löschbar, sobald nicht mehr gebraucht).
+
+**2026-12-19** — §8.11 „Alte VHD mitnehmen und auf 10.0.50 updaten" ergänzt: gewählter Weg
+für den Notebook-Wechsel. Enthält GA-/Supportende-Termine, Plattenvergrößerung (erzwingt
+Zusammenführen der Prüfpunkte), Abnahme vor dem Update, `AXUpdateInstaller`-Ablauf und
+Nacharbeiten. Noch nicht durchlaufen.
+
+**2026-12-19** — §8.10 „Gleiche VHD auf neuen Host" ergänzt (Anlass: Umzug der bestehenden
+10.0.48-VM auf ein anderes Notebook ohne Versionswechsel). Enthält Rearm der abgelaufenen
+Windows-Testlizenz, Prüfpunkt-Falle (`.avhdx`), Export/Import mit Switch-Neuzuordnung und
+Erststart-Prüfung. Noch nicht durchlaufen. Außerdem §8.2/§8.5 an die echte Box angepasst:
+kein Laufwerk `D:`, logische Dateinamen `AXDBBuild_Data`/`AXDBBuild_Log`, Entra-App-ID notiert.
+
+**2026-10-25** — §8 „Umzug auf eine neue Box mit Datenübernahme" ergänzt (Anlass: Wechsel
+auf neuen Host-PC mit 10.0.49-VHD bei gleichem Datenbestand). Enthält Host-Anforderungen,
+VHD-Erstinbetriebnahme mit **derselben** Entra-App-ID (spart §6.1 und §6.2), AxDB-Restore
+per `.bak` plus Vollsynchronisierung, Nacharbeiten und CAI1-Abnahmeliste. Noch nicht
+durchlaufen — beim ersten Durchlauf korrigieren. Historie von §8 auf §9 verschoben.
 
 **2026-08-31** — Ablage nach GitHub (`Peter4Fischer/onebox-cai1`, privat). Ergänzt:
 - `.gitignore`: `.env`, `.venv\`, `index.sqlite` (89 MB) und das `.msixbundle` (124 MB, über

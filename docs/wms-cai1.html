@@ -432,6 +432,36 @@
   </section>
 
   <section>
+    <h2>Stand am 19.09.2026</h2>
+    <div class="status-grid">
+      <article class="card card-ok">
+        <span class="chip chip-ok">Geprüft</span>
+        <h3>Nachgelesen, nicht geglaubt</h3>
+        <p>Zwei Wellenvorlagen mit sieben Methodenschritten · vier Arbeitsvorlagen mit acht Zeilen, sieben Arbeitsklassen, drei Arbeitspools, sieben Lagerplatzrichtlinien · drei WHS-aktivierte Lagerorte · 37 Lagerplätze mit Zone und Profil · acht Zonen in <code>LAGERART</code> · zehn Artikel auf <code>WMS</code> mit <code>BatchAbove</code> und Einheitensequenzgruppe · 19 Gebindeumrechnungen · drei Bestandsstatus · 22 WHS-Nummernkreise · Bestand überall null, Lagerabschluss bis 31.08.2026.</p>
+      </article>
+      <article class="card card-note">
+        <span class="chip chip-info">Ungeprüft</span>
+        <h3>Der zweite Lesepfad</h3>
+        <p>Keine der WHS-Einrichtungstabellen ist über OData lesbar — sie sind ausschließlich für die Datenverwaltung freigegeben. Auf der Onebox liegt die <code>AxDB</code> aber lokal: <code>sqlcmd -S localhost -d AxDB -E</code> liest Arbeitsvorlagen, Richtlinien, Klassen und Pools direkt. Lesend belastbar, schreibend tabu — der AOS hält seine eigenen Zwischenspeicher. Offen bleiben damit nur die Parameter, die Lagerdimensionsgruppe, die Einheitensequenzgruppen sowie Lagerplatztypen, Formate und Profile.</p>
+      </article>
+      <article class="card card-part">
+        <span class="chip chip-open">Offen</span>
+        <h3>Was noch fehlt</h3>
+        <p>Die Wertkorrektur für zwei Rohstoffe, die Produktionsanbindung, die mobile Anwendung — und dann ein Durchlauf über die ganze Kette: Bestellung, Wareneingang, Chargenauftrag, Fertigmeldung, Verkaufsauftrag, Versand.</p>
+      </article>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Nächster Schritt</th><th>Objekte</th><th>Weg</th></tr></thead>
+        <tbody>
+          <tr><td>Durchlauf Produktion</td><td>Chargenauftrag für <code>CAI-FERT-001</code>, an den Lagerort freigeben, Welle <code>PROD</code> muss Rohmaterialentnahme erzeugen</td><td>Produktionssteuerung</td></tr>
+                    <tr><td>Produktion anbinden</td><td>Ausgabelager und -platz je Ressourcengruppe, Produktionsvorzone, Fertigmeldung</td><td>Produktionssteuerung</td></tr>
+          <tr><td>Mobile Anwendung</td><td>5 Menüelemente, Menü <code>CAI1-LAGER</code>, Arbeitskraft</td><td><code>mi=WHSRFMenuItem</code>, <code>mi=WHSRFMenu</code>, <code>mi=WHSWorker</code></td></tr>
+          <tr><td>Anfangsbestände</td><td>Journal mit Lagerplatz, Ladungsträger, Status <code>FREI</code> — Datum ab 01.09.2026</td><td>Schnittstelle, Buchen in der Oberfläche</td></tr>
+        </tbody>
+      </table>
+    </div>
+
     <h2>Die getroffenen Festlegungen</h2>
 
     <div class="items">
@@ -442,6 +472,8 @@
         </div>
         <p>Die Prozessindustrie-Funktionen für Chargen setzen voraus, dass die Dimension <em>Chargennummer</em> in der Hierarchie über der Dimension <em>Lagerplatz</em> steht. Nur so funktionieren FEFO, Chargenattribute, Chargendispositionscodes und die Reservierung derselben Charge — genau die vier Bausteine, die für CAI1 ohnehin geplant sind.</p>
         <p class="why">Die Konsequenz: Die Charge muss feststehen, bevor Arbeit erzeugt wird. Der Verkauf reserviert sie am Auftrag, das Lager darf sie beim Kommissionieren nicht mehr wechseln.</p>
+        <p><strong>Alles, was in einer Formel oder Stückliste verbraucht wird, bleibt auf <code>BatchAbove</code>.</strong> Die Alternative „Charge unter Lagerplatz“ mit <em>Reservierung für Bedarfsauftrag zulassen</em> (vorhandene Hierarchie <code>BatchFlex</code>) erlaubt die gezielte Chargenreservierung nur an Auftrags-, Umlagerungs- und Sendungspositionen, nicht an Produktionsstücklisten- und Formelpositionen. Das ist keine fehlende Einstellung: <code>InventMovement.isFlexibleWarehouseLevelDimensionReservationEnabled()</code> liefert grundsätzlich <code>false</code>, überschrieben nur in <code>InventMov_Sales</code>, <code>InventMov_TransferFrom</code> und für ausgehende Sendungen — für die Produktion nicht. Betroffen in CAI1: die sieben Rohstoffe und <code>CAI-FERT-001</code>/<code>-002</code>, die in der Stückliste <code>B-SET-2K</code> verbraucht werden. Einziger Kandidat für <code>BatchFlex</code> wäre <code>CAI-SET-001</code>, weil es nur verkauft wird.</p>
+        <p class="why">Ein späterer Wechsel geht nicht über die Artikelzuordnung — <code>WHSInventTableReservationHierarchy.checkHasInventTrans</code> verbietet ihn, sobald überhaupt eine Lagerbuchung existiert —, sondern nur über <em>Reservierungshierarchie für Artikel ändern</em> (<code>mi=WHSChangeItemHierarchy</code>). Ändert sich dabei die Reihenfolge der Dimensionen, wie von <code>BatchAbove</code> nach <code>BatchFlex</code>, darf der Artikel keine Buchungen mit Status <em>Reserviert bestellt</em> oder <em>Physisch reserviert</em> haben; <em>Bestellt</em> stört nicht (<code>WhsChangeItemHierarchyService.validateItem</code>).</p>
       </article>
 
       <article class="item">
@@ -516,6 +548,7 @@
       </table>
     </div>
     <p class="prose">Die Gebindegrößen der beiden Fertigwaren folgen der Stückliste <code>B-SET-2K</code>, die im Mandanten bereits aktiv und freigegeben ist: 20 kg Harz auf 10 kg Härter, ein Set also 30 kg im Verhältnis 2:1. Ein Set besteht damit aus genau einem Gebinde je Komponente — gleich große Gebinde für beide Komponenten hätten das Set unteilbar gemacht, weil <code>GEB</code> keine Dezimalstellen führt. Die Palettenmengen im Fertigwarenlager ergeben durchgehend 480 kg: 24 × 20 kg Harz, 48 × 10 kg Härter, 16 × 30 kg als Set.</p>
+    <p class="prose"><strong>Jede Einheit der Sequenzgruppe braucht eine direkte Umrechnung in die Lagereinheit.</strong> D365 verkettet nicht: <code>PL → GEB → kg</code> genügt nicht, weil zwischen Menge und Masse eine Klassengrenze liegt. Beim Anlegen einer Auftragsposition kam „Die Umrechnung zwischen ‚PL‘ und ‚kg‘ ist nicht für das Produkt vorhanden“. Am 04.09.2026 wurden deshalb neun zusätzliche Sätze <code>PL → kg</code> ergänzt — 800 kg je Palette bei den Fassartikeln, 1.000 bei Quarzmehl, 400 bei Kieselsäure, 480 bei Eimer- und Fertigware.</p>
     <p class="prose">Angelegt am 31.08.2026 über die Schnittstelle, 19 Sätze für alle zehn Artikel, einzeln zurückgelesen. Die 40 Gebinde je Palette bei der Kieselsäure sind gesetzt, aber nicht belastbar — pyrogene Kieselsäure ist sehr voluminös, 40 Säcke à 10 kg dürften eine Palette sprengen. <code>kg</code> gehört zur Einheitenklasse Masse, <code>GEB</code> und <code>PL</code> zur Klasse Menge — Umrechnungen über Klassengrenzen sind ausschließlich artikelspezifisch möglich, eine generische Regel „1 GEB = 200 kg“ lässt sich gar nicht anlegen. Konvention aus den Demodaten: größere Einheit als <em>von</em>, kleinere als <em>nach</em>, Verhältnis im Faktor, Zähler und Nenner 1, Rundung <em>Nearest</em>.</p>
     <p class="prose">Nebenbefund für später: Die Einheiten <code>cP</code> für Viskosität, <code>g/cm3</code> für Dichte und <code>Ph</code> existieren bereits — die drei Chargenattribute der Klebstoffproduktion brauchen keine neuen Einheiten.</p>
 
@@ -534,7 +567,7 @@
       </table>
     </div>
 
-    <h3>Zonen und Lagerplatzprofile</h3>
+    <h3>Zonen und Lagerplatzprofile <span class="chip chip-ok">Zonen angelegt</span></h3>
     <div class="scroll">
       <table>
         <thead><tr><th>Lagerort</th><th>Zone</th><th>Profil</th><th>Lagerplatztyp</th><th>Ladungsträger</th><th>Plätze</th></tr></thead>
@@ -551,26 +584,88 @@
         </tbody>
       </table>
     </div>
-    <p class="prose">Zonengruppe je Lagerort <code>LAGERART</code>. Lagerplatzformat <code>LAGER</code> nach dem Muster Gang-Regal-Platz, zweistellig mit Bindestrich — also <code>01-02-03</code>. Die Plätze über den Assistenten erzeugen, nicht von Hand.</p>
-    <p class="prose">Von diesem Abschnitt sind <strong>Zonengruppen und Zonen über die Schnittstelle anlegbar</strong> (<code>WarehouseZoneGroups</code>, <code>WarehouseZones</code>). Lagerplatztypen, Lagerplatzprofile, das Lagerplatzformat und die Lagerplätze selbst sind es nicht — die bleiben Oberflächenarbeit.</p>
+    <h3>Lagerplatzformate</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Format</th><th>Segment</th><th class="num">Länge</th><th>Trennzeichen</th><th>Ergebnis</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">LAGER</span></td><td>Gang · Regal · Platz</td><td class="num">2 · 2 · 2</td><td><code>-</code> · <code>-</code> · —</td><td><code>01-02-03</code></td></tr>
+          <tr><td><span class="klasse">FLAECHE</span></td><td>Fläche</td><td class="num">8</td><td>—</td><td><code>WE-01</code>, <code>VORZONE1</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Zwei Formate, weil ein Gang-Regal-Platz-Muster nur zu Regalplätzen passt. Wareneingang, Vorzone, Reaktorabgabe, Versand und Sperrbereich sind einzelne Flächen und brauchen ein einsegmentiges Format. <code>WHSLocationFormatLine.checkLength</code> summiert alle Segmentlängen plus ein Zeichen je Trennzeichen und deckelt das auf die Feldlänge der Lagerplatz-ID — bei Standardlänge zehn Zeichen. Beide Formate liegen mit acht darunter; ein viertes Segment für die Ebene (<code>01-02-03-04</code>, elf Zeichen) würde abgewiesen.</p>
+
+    <h3>Lagerplatzprofile</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Profil</th><th>Format</th><th>Typ</th><th>Ladungsträger</th><th>Gem. Artikel</th><th>Gem. Status</th><th>Zählung</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">WE-LP</span></td><td>FLAECHE</td><td>WE</td><td>Ja</td><td>Ja</td><td>Ja</td><td>Nein</td></tr>
+          <tr><td><span class="klasse">FASS-LP</span></td><td>LAGER</td><td>LAGER</td><td>Ja</td><td><strong>Nein</strong></td><td>Nein</td><td>Ja</td></tr>
+          <tr><td><span class="klasse">SACK-LP</span></td><td>LAGER</td><td>LAGER</td><td>Ja</td><td><strong>Nein</strong></td><td>Nein</td><td>Ja</td></tr>
+          <tr><td><span class="klasse">GEB-LP</span></td><td>LAGER</td><td>LAGER</td><td>Ja</td><td><strong>Nein</strong></td><td>Nein</td><td>Ja</td></tr>
+          <tr><td><span class="klasse">VORZONE</span></td><td>FLAECHE</td><td>PROD</td><td><strong>Nein</strong></td><td>Ja</td><td>Nein</td><td>Nein</td></tr>
+          <tr><td><span class="klasse">ABGABE</span></td><td>FLAECHE</td><td>PROD</td><td><strong>Nein</strong></td><td>Ja</td><td>Ja</td><td>Nein</td></tr>
+          <tr><td><span class="klasse">VERSAND</span></td><td>FLAECHE</td><td>VERSAND</td><td>Ja</td><td>Ja</td><td>Nein</td><td>Nein</td></tr>
+          <tr><td><span class="klasse">SPERR-LP</span></td><td>FLAECHE</td><td>SPERR</td><td>Ja</td><td>Ja</td><td>Ja</td><td>Ja</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die drei Lagerprofile verbieten gemischte Artikel — ein Platz, ein Artikel, eine Charge. Das ist bei Klebstoffrohstoffen der Kern der Rückverfolgung, und es geht nur über diesen Haken: Sobald gemischte Artikel erlaubt sind, springt „Gemischte Chargen zulassen“ automatisch mit auf Ja und lässt sich nicht mehr einzeln zurücknehmen. Gemischte Bestandsstatus nur dort, wo <code>QS</code> und <code>FREI</code> zwangsläufig nebeneinanderliegen — Wareneingang, Reaktorabgabe, Sperrbereich.</p>
+
+    <h3>Lagerplätze <span class="chip chip-ok">angelegt</span></h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Lagerort</th><th>Plätze</th><th>Zone · Profil</th><th class="num">Anzahl</th><th>Anlage</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">ROH</span></td><td><code>WE-01</code></td><td>WE · WE-LP</td><td class="num">1</td><td>manuell</td></tr>
+          <tr><td><span class="klasse">ROH</span></td><td><code>01-01-01</code> … <code>01-02-05</code></td><td>FASS · FASS-LP</td><td class="num">10</td><td>Assistent</td></tr>
+          <tr><td><span class="klasse">ROH</span></td><td><code>02-01-01</code> … <code>02-01-05</code></td><td>SACK · SACK-LP</td><td class="num">5</td><td>Assistent</td></tr>
+          <tr><td><span class="klasse">ROH</span></td><td><code>SPERR-01</code></td><td>SPERR · SPERR-LP</td><td class="num">1</td><td>manuell</td></tr>
+          <tr><td><span class="klasse">WIP</span></td><td><code>VORZONE1</code>, <code>VORZONE2</code></td><td>VORZONE · VORZONE</td><td class="num">2</td><td>manuell</td></tr>
+          <tr><td><span class="klasse">WIP</span></td><td><code>ABGABE1</code>, <code>ABGABE2</code></td><td>ABGABE · ABGABE</td><td class="num">2</td><td>manuell</td></tr>
+          <tr><td><span class="klasse">FERT</span></td><td><code>01-01-01</code> … <code>01-02-05</code></td><td>GEBINDE · GEB-LP</td><td class="num">10</td><td>Assistent</td></tr>
+          <tr><td><span class="klasse">FERT</span></td><td><code>VERSAND1</code></td><td>VERSAND · VERSAND</td><td class="num">1</td><td>manuell</td></tr>
+          <tr><td><span class="klasse">FERT</span></td><td><code>SPERR-01</code></td><td>SPERR · SPERR-LP</td><td class="num">1</td><td>manuell</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Vier dieser Plätze tragen ein <strong>Standardkennzeichen</strong>, das kein Assistent von allein setzt — ohne sie fehlt den Prozessen der Startpunkt:</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Lagerplatz</th><th>Kennzeichen</th><th>Stand</th></tr></thead>
+        <tbody>
+          <tr><td><code>ROH</code> / <code>WE-01</code></td><td>Standard-Wareneingangsplatz</td><td>gesetzt</td></tr>
+          <tr><td><code>WIP</code> / <code>VORZONE1</code></td><td>Standard-Produktionseingangsplatz</td><td>gesetzt</td></tr>
+          <tr><td><code>FERT</code> / <code>VERSAND1</code></td><td>Standard-Endversandplatz</td><td>gesetzt</td></tr>
+          <tr><td><code>FERT</code> / <code>ABGABE1</code></td><td>Standard-Fertigwarenplatz der Produktion</td><td>gesetzt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Alle vier stehen seit dem 13.09.2026. Der letzte war der zähe: Er ließ sich erst setzen, nachdem das Profil <code>ABGABE</code> auf Ladungsträgernachverfolgung stand — „Für einen nicht von einem Ladungsträger gesteuerten Lagerplatz muss eine Arbeitsrichtlinie vorhanden sein.“ Die Reihenfolge war also Profil zuerst, Kennzeichen danach.</p>
+    <p class="prose">37 Plätze. Lagerplatznamen sind je Lagerort eindeutig, nicht mandantenweit — <code>01-01-01</code> darf es in <code>ROH</code> und in <code>FERT</code> geben, <code>SPERR-01</code> ebenso. Wer die Namen trotzdem im ganzen Mandanten unterscheiden will, beginnt im Fertigwarenlager bei Gang <code>05</code>.</p>
+    <p class="prose">Zonengruppe und Zonen sind am 01.09.2026 über die Schnittstelle angelegt und zurückgelesen: Gruppe <code>LAGERART</code> mit acht Zonen — <code>WE</code>, <code>FASS</code>, <code>SACK</code>, <code>SPERR</code>, <code>VORZONE</code>, <code>ABGABE</code>, <code>GEBINDE</code>, <code>VERSAND</code>. Acht, nicht neun: Eine Zone gehört dem Mandanten, nicht einem Lagerort — ihr Schlüssel ist allein die Zonen-ID. <code>SPERR</code> deckt daher beide Sperrbereiche ab; welcher Lagerort betroffen ist, entscheidet der Lagerplatz.</p>
+    <p class="prose">Lagerplatztypen, Lagerplatzprofile, das Lagerplatzformat und die Lagerplätze selbst sind nicht für OData freigegeben — die bleiben Oberflächenarbeit.</p>
     <p class="prose">Bei den Fassplätzen die Chargenmischung ausschließen: ein Platz, eine Charge. Das ist bei Klebstoffrohstoffen die Voraussetzung dafür, dass die Rückverfolgung am Platz nicht verwässert. In der Vorzone dagegen muss gemischt werden dürfen, sonst blockiert die zweite Materialbereitstellung.</p>
 
     <h3>Arbeitsklassen</h3>
     <div class="scroll">
       <table>
-        <thead><tr><th>Schlüssel</th><th>Bezeichnung</th><th>Arbeitsauftragstyp</th><th>Gültige Lagerplatztypen</th></tr></thead>
+        <thead><tr><th>Schlüssel</th><th>Bezeichnung</th><th>Arbeitsauftragstyp</th><th>Gültige Lagerplatztypen für die Ablage</th></tr></thead>
         <tbody>
-          <tr><td><span class="klasse">WE-EINL</span></td><td>Wareneingang einlagern</td><td>Bestellungen</td><td>WE, LAGER</td></tr>
-          <tr><td><span class="klasse">VK-KOMM</span></td><td>Auftragskommissionierung</td><td>Aufträge</td><td>LAGER, BEREIT, VERSAND</td></tr>
-          <tr><td><span class="klasse">ROH-ENT</span></td><td>Rohmaterialentnahme</td><td>Rohmaterialentnahme</td><td>LAGER, PROD</td></tr>
-          <tr><td><span class="klasse">FERT-EIN</span></td><td>Fertigerzeugnisse einlagern</td><td>Einlagerung von Fertigerzeugnissen</td><td>PROD, LAGER</td></tr>
-          <tr><td><span class="klasse">KUPP-EIN</span></td><td>Kuppel- und Nebenprodukte einlagern</td><td>Einlagerung von Kuppel- und Nebenprodukten</td><td>PROD, LAGER</td></tr>
-          <tr><td><span class="klasse">ZAEHL</span></td><td>Zählung</td><td>Permanente Inventur</td><td>alle</td></tr>
-          <tr><td><span class="klasse">UMLAG</span></td><td>Umlagerung</td><td>Lagerbestandsumlagerung</td><td>alle</td></tr>
+          <tr><td><span class="klasse">WE-EINL</span></td><td>Wareneingang einlagern</td><td>Bestellungen</td><td>LAGER, SPERR</td></tr>
+          <tr><td><span class="klasse">VK-KOMM</span></td><td>Auftragskommissionierung</td><td>Aufträge</td><td>BEREIT, VERSAND</td></tr>
+          <tr><td><span class="klasse">ROH-ENT</span></td><td>Rohmaterialentnahme</td><td>Rohmaterialentnahme</td><td>PROD</td></tr>
+          <tr><td><span class="klasse">FERT-EIN</span></td><td>Fertigerzeugnisse einlagern</td><td>Einlagerung von Fertigerzeugnissen</td><td>LAGER</td></tr>
+          <tr><td><span class="klasse">KUPP-EIN</span></td><td>Kuppel- und Nebenprodukte einlagern</td><td>Einlagerung von Kuppel- und Nebenprodukten</td><td>LAGER</td></tr>
+          <tr><td><span class="klasse">ZAEHL</span></td><td>Zählung</td><td>Permanente Inventur</td><td>— (keine Einschränkung)</td></tr>
+          <tr><td><span class="klasse">UMLAG</span></td><td>Umlagerung</td><td>Lagerbestandsumlagerung</td><td>— (keine Einschränkung)</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="prose">Arbeitspools zur Steuerung, wer was sieht: <code>WE</code> für den Wareneingang, <code>PROD</code> für die Produktionsversorgung, <code>VERSAND</code> für den Warenausgang.</p>
+    <p class="prose">Die Lagerplatztypen an der Arbeitsklasse schränken ausschließlich die <em>Ablage</em> ein — wohin nach dem Kommissionieren gestellt werden darf. Sie greifen, wenn die Lagerplatzrichtlinie den Platz sucht, und ebenso, wenn ein Mitarbeiter den Platz am Gerät von Hand eingibt. Keine Zeile bedeutet keine Einschränkung; deshalb bleiben Zählung und Umlagerung offen. Und weil eine Arbeitsvorlage ihr Kommissionier- und ihr Ablagepaar mit <em>derselben</em> Arbeitsklasse führen muss, entspricht jede der ersten fünf Klassen genau einer Vorlage.</p>
+    <p class="prose">Arbeitspools zur Steuerung, wer was sieht: <code>WE</code> für den Wareneingang, <code>PROD</code> für die Produktionsversorgung, <code>VERSAND</code> für den Warenausgang. Der Pool hängt an der Arbeitsvorlage, nicht an der Klasse.</p>
 
     <h3>Arbeitsvorlagen und Lagerplatzrichtlinien</h3>
     <div class="scroll">
@@ -584,7 +679,173 @@
         </tbody>
       </table>
     </div>
-    <p class="prose">Die FEFO-Strategie in der Entnahmerichtlinie ist der Punkt, an dem sich die Entscheidung „Charge über Lagerplatz“ auszahlt: Ohne sie wäre die Haltbarkeitssteuerung im Lager wirkungslos.</p>
+    <p class="prose"><strong>FEFO sitzt bei „Charge über Lagerplatz“ nicht in der Lagerplatzrichtlinie.</strong> Weil die Charge oberhalb des Lagerplatzes steht, ist sie bereits bei der Reservierung festgelegt — die Richtlinie sucht danach nur noch den Platz, auf dem diese Charge liegt. Die Strategie <em>FEFO-Chargenreservierung</em> greift dort, wo die Charge unterhalb des Lagerplatzes steht und das Lager sie beim Kommissionieren wählt.</p>
+    <p class="prose">Der Hebel sitzt in der Lagersteuerungsgruppe <code>Lager</code>, und zwar beim Kennzeichen <strong>FEFO-datumsgesteuert</strong> (Feld <code>PdsCheck</code>) zusammen mit den <em>Kommissionierungskriterien</em>. Beides steht: die Kriterien auf <em>Ablaufdatum</em>, das Kennzeichen auf <strong>Ja</strong> — am 13.09.2026 nachgelesen, <code>PdsCheck = 1</code> und <code>PdsPickCriteria = 0</code>. Damit reserviert das System nach Haltbarkeit.</p>
+    <p class="prose">Nicht zu verwechseln mit <em>FIFO-datumsgesteuert</em> (<code>ReserveByDate</code>) eine Spalte weiter links: Beim Setzen warnt D365 ausdrücklich, dass FIFO-datumsgesteuerte Reservierungen für Artikel unter Lagerortverwaltung und Reservierungshierarchie <em>nicht</em> verwendet werden. Für CAI1 ist dieser Haken wirkungslos.</p>
+    <h3>Arbeitsvorlagen — die Feldwerte</h3>
+    <p class="prose">Vier Vorlagen, je ein Entnahme-/Einlagerungspaar. Der Kopf trägt Pool und Reihenfolge, die Zeilen tragen Arbeitsklasse und Richtliniencode. <strong>Standort und Lagerort am Kopf sind nicht eingebbar</strong> — die beiden Felder stehen in <code>WHSWorkTemplateTable</code> auf <code>AllowEdit = No</code>, sie zeigen nur an, worauf die Abfrage den Kopf festlegt. Die Einschränkung auf den Lagerort gehört also in <em>Abfrage bearbeiten</em> — in CAI1 blieb sie weg, und das ist richtig so: Je Auftragstyp gibt es genau eine Vorlage, es ist nichts auseinanderzuhalten.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Arbeitsvorlage</th><th>Beschreibung</th><th>Arbeitsauftragstyp</th><th>Laufende Nummer</th><th>Arbeitspool-ID</th><th>Abfrage</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">WE-EINL</span></td><td>Wareneingang einlagern</td><td>Bestellungen</td><td>1</td><td><code>WE</code></td><td>ohne Einschränkung</td></tr>
+          <tr><td><span class="klasse">VK-KOMM</span></td><td>Auftragskommissionierung</td><td>Aufträge</td><td>1</td><td><code>VERSAND</code></td><td>ohne Einschränkung</td></tr>
+          <tr><td><span class="klasse">ROH-ENT</span></td><td>Rohmaterialentnahme</td><td>Rohmaterialentnahme</td><td>1</td><td><code>PROD</code></td><td>Umbruch nach Vorgangsnummer</td></tr>
+          <tr><td><span class="klasse">FERT-EIN</span></td><td>Fertigerzeugnisse einlagern</td><td>Einlagerung von Fertigerzeugnissen</td><td>1</td><td><code>PROD</code></td><td>ohne Einschränkung</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die laufende Nummer muss nur <em>je Auftragstyp</em> eindeutig sein — jede der vier Vorlagen ist die einzige ihres Typs, also überall 1. Maxima (Menge, Gewicht, Volumen, Kommissionierzeilen) bleiben leer; wer eine Höchstmenge setzt, muss auch die Einheit dazu setzen. <em>Gültig</em> ist kein Eingabefeld: Es springt auf Ja, sobald die Zeilen die Prüfungen bestehen.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Arbeitsvorlage</th><th>Lfd.</th><th>Arbeitstyp</th><th>Arbeitsklassenkennung</th><th>Richtliniencode</th><th>Obligatorisch</th><th>Arbeit anhalten</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">WE-EINL</span></td><td>1</td><td>Entnahme</td><td><code>WE-EINL</code></td><td>— leer</td><td>Ja</td><td>Nein</td></tr>
+          <tr><td></td><td>2</td><td>Einlagern</td><td><code>WE-EINL</code></td><td>— leer</td><td>Ja</td><td>Nein</td></tr>
+          <tr><td><span class="klasse">VK-KOMM</span></td><td>1</td><td>Entnahme</td><td><code>VK-KOMM</code></td><td>— leer</td><td>Ja</td><td>Nein</td></tr>
+          <tr><td></td><td>2</td><td>Einlagern</td><td><code>VK-KOMM</code></td><td>— leer</td><td>Ja</td><td>Nein</td></tr>
+          <tr><td><span class="klasse">ROH-ENT</span></td><td>1</td><td>Entnahme</td><td><code>ROH-ENT</code></td><td>— leer</td><td>Ja</td><td>Nein</td></tr>
+          <tr><td></td><td>2</td><td>Einlagern</td><td><code>ROH-ENT</code></td><td>— leer</td><td>Ja</td><td>Nein</td></tr>
+          <tr><td><span class="klasse">FERT-EIN</span></td><td>1</td><td>Entnahme</td><td><code>FERT-EIN</code></td><td>— leer</td><td>Ja</td><td>Nein</td></tr>
+          <tr><td></td><td>2</td><td>Einlagern</td><td><code>FERT-EIN</code></td><td>— leer</td><td>Ja</td><td>Nein</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose"><strong>Der Richtliniencode bleibt überall leer — er lässt sich gar nicht eingeben.</strong> Das Formular <code>WHSWorkTemplateTable</code> entscheidet über das Feld in <code>enableWHSWorkTemplateLine_LocDirHintCode</code>: Auf jeder <em>Entnahmezeile</em> wird es abgeschaltet und der Wert zwangsweise geleert. Auf einer <em>Einlagerungszeile</em> hängt es am Auftragstyp — bei den eingehenden Typen (Bestellungen, Einlagerung von Fertigerzeugnissen, Kuppel- und Nebenprodukte) ist es nur dann offen, wenn <em>hinter</em> der Zeile noch eine weitere Einlagerung folgt. Bei zweizeiligen Vorlagen ist das nie der Fall. Offen bleibt es allein bei den ausgehenden Typen, also auf der Einlagerungszeile von <code>VK-KOMM</code> und <code>ROH-ENT</code>.</p>
+    <p class="prose"><strong>Damit müssen die Codes von den Lagerplatzrichtlinien herunter.</strong> Die Arbeitsvorlagenzeile ist die einzige Quelle des Codes — <code>WhsWorkCreate.determineLocDirHintCodeForPickPutLocation</code> gibt schlicht <code>_workTemplateLine.LocDirHintCode</code> zurück —, und die Suche vergleicht exakt: <code>locDirTable.LocDirHintCode == _locDirHintCode</code>. Alle sieben Richtlinien in CAI1 tragen einen Code, den die Vorlage nie liefern kann; keine einzige wäre bei der Arbeitserstellung auffindbar. Der Code gehört auf <code>mi=WHSLocDirTable</code> bei allen sieben geleert. Codes sind ohnehin erst nötig, wenn sich zwei Richtlinien um dieselbe Kombination aus Auftragstyp und Arbeitstyp streiten — in CAI1 gibt es je Kombination genau eine.</p>
+    <p class="prose"><strong>Die Akzeptanztests prüfen damit vorerst den falschen Weg.</strong> Alle sieben übergeben den Code im Feld <em>Richtliniencode</em> und finden ihre Richtlinie genau darüber. Nach dem Leeren muss das Feld auch in den Tests leer sein — danach laufen Test und Arbeitserstellung denselben Weg, und erst dann ist grün wirklich grün.</p>
+    <p class="prose">Was die Speicherung zurückweist, steht so im Code: Die erste und die letzte Zeile müssen obligatorisch sein, die letzte Zeile muss eine Einlagerung sein, Entnahme und Einlagerung wechseln sich ab, ein Paar trägt <em>dieselbe</em> Arbeitsklasse, und Arbeitsstopps sind nur auf Entnahmezeilen erlaubt.</p>
+    <p class="prose"><strong>Bei der Rohmaterialentnahme ist ein Arbeitskopfumbruch nach Vorgangsnummer Pflicht</strong> — <code>getMandatoryGroupingFields</code> erzwingt ihn für den Auftragstyp <code>ProdPick</code>, sonst landet das Material am ersten Arbeitsgang des Arbeitsplans statt an dem, der es braucht. Der Umbruch lässt sich erst wählen, wenn die Abfrage eine Sortierung enthält.</p>
+    <p class="prose"><strong>Arbeit gehört immer zu genau einem Lagerort</strong> — und die Lagerplätze standen quer dazu. Die Rohmaterialentnahme sollte aus <code>ROH</code> in eine Vorzone in <code>WIP</code> legen, die Fertigwareneinlagerung von einer Abgabe in <code>WIP</code> ins Gebindelager in <code>FERT</code>; beide Wege überschritten eine Lagerortgrenze. Den Akzeptanztests fiel das nicht auf, weil sie den Lagerort vorgegeben bekommen und je eine Hälfte des Weges prüfen.</p>
+    <p class="prose"><strong>Am 11.09.2026 aufgelöst:</strong> Die Produktionsvorzone liegt jetzt in <code>ROH</code> (<code>VORZONE1</code>, <code>VORZONE2</code>, Zone und Profil <code>VORZONE</code>), die Reaktorabgabe in <code>FERT</code> (<code>ABGABE1</code>, <code>ABGABE2</code>, Zone und Profil <code>ABGABE</code>). <code>ROH/VORZONE1</code> trägt das Kennzeichen <em>Standard-Produktionseingangsplatz</em>. Damit bleibt jeder Weg in einem Lagerort: entnehmen aus dem Fass- oder Sacklager, ablegen in der Vorzone — beides <code>ROH</code>; entnehmen an der Abgabe, einlagern ins Gebindelager — beides <code>FERT</code>. <code>WIP</code> behält seine vier alten Plätze vorerst und ist damit das Lager der Halbfabrikate, sobald es welche gibt. Die Richtlinie <code>ROH-PUT</code> ist von <code>PROD/WIP</code> auf <code>PROD/ROH</code> umzuhängen — dafür gibt es keine Schnittstelle, das geht nur auf <code>mi=WHSLocDirTable</code>; ebenso ist im Test <code>T-ROH-VORZONE</code> der Lagerort auf <code>ROH</code> zu stellen.</p>
+
+    <h3>Anfangsbestand gebucht <span class="chip chip-ok">17.09.2026</span></h3>
+    <p class="prose">Journal <code>CAI1-000014</code> ist gebucht, Beleg <code>CAI1-8012</code>. Zum ersten Mal liegt in CAI1 Bestand auf Lagerplätzen, mit Ladungsträger, Charge und Bestandsstatus.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Artikel</th><th>Charge</th><th>Menge</th><th>Platz</th><th>Ladungsträger</th><th>Wert</th></tr></thead>
+        <tbody>
+          <tr><td>CAI-ROH-001 Epoxidharz</td><td><code>CHG-000002</code></td><td>200 kg</td><td>ROH/01-01-01</td><td><code>PAL-0001</code></td><td>1.600,00</td></tr>
+          <tr><td>CAI-ROH-001</td><td><code>CHG-000003</code></td><td>200 kg</td><td>ROH/01-01-02</td><td><code>PAL-0002</code></td><td>1.600,00</td></tr>
+          <tr><td>CAI-ROH-001</td><td><code>CHG-000004</code></td><td>200 kg</td><td>ROH/01-01-03</td><td><code>PAL-0003</code></td><td>1.600,00</td></tr>
+          <tr><td>CAI-ROH-002 Reaktivverdünner</td><td><code>CHG-000005</code></td><td>200 kg</td><td>ROH/01-01-04</td><td><code>PAL-0004</code></td><td>1.200,00</td></tr>
+          <tr><td>CAI-ROH-003 Quarzmehl</td><td><code>CHG-000006</code></td><td>500 kg</td><td>ROH/02-01-01</td><td><code>PAL-0005</code></td><td>400,00</td></tr>
+          <tr><td>CAI-ROH-004 Kieselsäure</td><td><code>CHG-000007</code></td><td>200 kg</td><td>ROH/02-01-02</td><td><code>PAL-0006</code></td><td>2.400,00</td></tr>
+          <tr><td>CAI-ROH-005 Farbpaste</td><td><code>CHG-000008</code></td><td>100 kg</td><td>ROH/02-01-03</td><td><code>PAL-0007</code></td><td>1.500,00</td></tr>
+          <tr><td>CAI-ROH-006 Polyamidoamin</td><td><code>CHG-000010</code></td><td>200 kg</td><td>ROH/01-01-05</td><td><code>PAL-0008</code></td><td><strong>0,00</strong></td></tr>
+          <tr><td>CAI-ROH-007 Beschleuniger</td><td><code>CHG-000011</code></td><td>100 kg</td><td>ROH/02-01-04</td><td><code>PAL-0009</code></td><td><strong>0,00</strong></td></tr>
+          <tr><td>CAI-FERT-001 Klebstoff 2K</td><td><code>FI-001</code></td><td>60 kg</td><td>FERT/01-01-03</td><td><code>PAL-0010</code></td><td>393,60</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Im Sachkonto: <code>1000</code> Roh-, Hilfs- und Betriebsstoffe 10.300,00 · <code>1200</code> Fertige Erzeugnisse 393,60 · gegen <code>4830</code> 10.693,60.</p>
+    <p class="prose"><strong>Zwei Positionen liegen mit Wert null im Lager.</strong> Polyamidoamin und Beschleuniger hatten vor dieser Buchung nie eine Lagerbewegung; das Bewegungsjournal übernimmt den gleitenden Durchschnitt aus der Vergangenheit, und der war für diese beiden null. Die Artikelstämme führen ohnehin keinen Kostenpreis — bei den übrigen acht kam der Wert aus früheren Zugängen, nicht aus dem Stamm. Solange das so bleibt, rechnet die erste Härterproduktion mit einem Materialwert von null.</p>
+    <p class="prose">Geradegezogen wird das mit Journal <code>CAI1-000015</code> über vier Zeilen: die 300 kg zum Wert null ausbuchen, mit Kostenpreis wieder einbuchen. Polyamidoamin 7,00 €/kg, Beschleuniger 25,00 €/kg — eingereiht zwischen Quarzmehl mit 0,80 und Farbpaste mit 15,00. Menge und Lagerplatz bleiben unverändert, nur der Wert steigt um 3.900,00 gegen <code>4830</code>.</p>
+    <p class="prose">Das Feld heißt über die Schnittstelle <code>UnitCost</code> und gehört nur an die Zugangszeilen; die Abgangszeilen nehmen den laufenden Durchschnitt, der hier null ist. Die Reihenfolge zählt: erst ausbuchen, dann einbuchen — sonst mischt der gleitende Durchschnitt alten und neuen Wert.</p>
+    <h3>Das Gegenkonto der Bewegungszeilen</h3>
+    <p class="prose">Die Prüfung des ersten Journals meldete zu jeder der zehn Zeilen zwei Fehler: „Gegenkonto wurde nicht angegeben“ und „Einstellung für Sachkonto für ‚Bestandsaufwendungen, Gewinn‘ nicht angegeben“. Zwei Meldungen, eine Ursache — und die zweite führt in die Irre.</p>
+    <p class="prose"><strong>Das Lagerbuchungsprofil wird für Bewegungsjournale gar nicht gelesen.</strong> <code>InventMov_Jour_Movement</code> überschreibt <code>accountOperations()</code> und gibt schlicht <code>inventJournalTrans.LedgerDimension</code> zurück — das Gegenkonto der Zeile. Ist es leer, scheitert erst die eigene Prüfung des Bewegungsjournals und danach die der Oberklasse, die den fehlenden Wert mit dem Namen des Buchungstyps beschreibt. Der Eintrag <em>Bestandsaufwendungen, Gewinn</em> steht in CAI1 längst auf <code>4830</code>; er hätte hier nie geholfen.</p>
+    <p class="prose">Die zehn Zeilen tragen jetzt <code>4830 Sonstige betriebliche Erträge</code> als Gegenkonto — dasselbe Konto, das das Lagerbuchungsprofil für Bestandsgewinne führt, damit Anfangsbestand und spätere Inventurgewinne an derselben Stelle landen. Wer es sauberer mag, nimmt für die Erstbefüllung ein Vortragskonto; für eine Onebox ist das eine Frage des Geschmacks, nicht der Richtigkeit.</p>
+    <p class="prose"><strong>Damit es nicht wiederkommt:</strong> Am Journalnamen <code>BEW</code> lässt sich unter <code>mi=InventJournalName</code> ein Standard-Gegenkonto hinterlegen. Dann erben neue Zeilen es beim Anlegen, auch die in der Oberfläche erfassten.</p>
+    <p class="prose">Korrigieren ließen sich die vorhandenen Zeilen nicht: Der 19-teilige Schlüssel macht sie über OData unveränderbar und unlöschbar. Der <em>Kopf</em> dagegen lässt sich löschen — <code>DELETE</code> auf <code>InventoryMovementJournalHeaders</code> antwortet mit 204 und nimmt die Zeilen mit. Aus <code>CAI1-000013</code> wurde so <code>CAI1-000014</code>.</p>
+    <h3>Der Benutzerlagerplatz <span class="chip chip-ok">erledigt</span></h3>
+    <p class="prose">Beim Anlegen der Anfangsbestände über die Schnittstelle wies der AOS jede Zeile ab: „Das Benutzerlagerplatzprofil ist nicht in den Parametern eingerichtet.“ Der Benutzerlagerplatz ist der Zwischenhalt, an dem kommissionierte Ware hängt, solange sie ein Mitarbeiter in der Hand hat — zwischen Entnahme und Ablage. Ohne ihn lässt sich in einem WMS-Lagerort nichts bewegen, weder über die Schnittstelle noch über das Gerät.</p>
+    <p class="prose"><strong>Das Feld heißt im Code <code>WHSParameters.UserLocType</code>, ist aber ein Lagerplatz<em>profil</em>.</strong> Sein erweiterter Datentyp <code>WHSUserLocType</code> erbt von <code>WHSLocProfileId</code>, und <code>WMSLocation.whsLocationIsUserLocation</code> vergleicht ihn mit <code>LocProfileId</code>. Wer nach dem Namen geht und einen Lagerplatztyp einträgt, wundert sich über eine Prüfung, die nie zutrifft. In den Demodaten heißen Typ und Profil beide <code>USER</code> — deshalb fällt der Unterschied dort nicht auf.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Schritt</th><th>Objekt</th><th>Werte</th><th>Weg</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Lagerplatztyp <span class="klasse">BENUTZER</span></td><td>Beschreibung „Benutzerlagerplatz“</td><td><code>mi=WHSLocationType</code></td></tr>
+          <tr><td>2</td><td>Lagerplatzprofil <span class="klasse">BENUTZER</span></td><td>Typ <code>BENUTZER</code> · Format <code>FLAECHE</code> · Ladungsträgernachverfolgung <strong>Ja</strong> · Artikel, Chargen und Bestandsstatus mischen Ja · zählbar Nein · negativer Bestand Nein</td><td><code>mi=WHSLocationProfile</code></td></tr>
+          <tr><td>3</td><td>Parameter</td><td>Feld <em>Benutzerlagerplatz-Profil</em> = <code>BENUTZER</code></td><td><code>mi=WHSParameters</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die Ladungsträgernachverfolgung ist keine Wahl: „Das Lagerplatzprofil %1 ist in den Lagerortverwaltungsparametern als Benutzerlagerplatzprofil angegeben, und muss daher per Kennzeichen nachverfolgbar sein.“ Gemischt werden muss dagegen alles dürfen — ein Mitarbeiter trägt nun einmal mehrere Artikel und Chargen gleichzeitig. Einzelne Lagerplätze dieses Typs sind nicht anzulegen; das System erzeugt sie je Mitarbeiter selbst.</p>
+    <h3>Wellenvorlagen — die Feldwerte</h3>
+    <p class="prose">Zwei Vorlagen, <code>mi=WHSWaveTemplateTable</code>. Die Welle ist das, was die Arbeit auslöst: Sie sammelt die freigegebenen Bedarfe, reserviert und ruft die Arbeitsvorlage auf. Ohne sie entsteht keine Arbeit, auch wenn Vorlagen und Richtlinien stehen.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Feld</th><th><span class="klasse">VERSAND</span></th><th><span class="klasse">PROD</span></th></tr></thead>
+        <tbody>
+          <tr><td>Wellenvorlagenbeschreibung</td><td>Warenausgang</td><td>Produktionsversorgung</td></tr>
+          <tr><td>Wellenvorlagentyp</td><td>Versand</td><td>Produktionsauftrag</td></tr>
+          <tr><td>Wellenvorlagenreihenfolge</td><td>1</td><td>1</td></tr>
+          <tr><td>Standort / Lagerort</td><td><code>PROD</code> / <code>FERT</code></td><td><code>PROD</code> / <code>ROH</code></td></tr>
+          <tr><td>Wellenerstellung automatisieren</td><td>Ja</td><td>Ja</td></tr>
+          <tr><td>Wellenfreigabe automatisieren</td><td>Ja</td><td>Ja</td></tr>
+          <tr><td>Welle bei Schwellenwert automatisch verarbeiten</td><td>Nein</td><td>Nein</td></tr>
+          <tr><td>Offenen Wellen zuweisen</td><td>Nein</td><td>Nein</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die Reihenfolge zählt je Typ, nicht über alle Vorlagen — beide bekommen die 1, weil jede die einzige ihres Typs ist. Der Lagerort der Produktionswelle ist <code>ROH</code>: Dort wird entnommen, und die Welle gehört zum Lagerort der Arbeit, nicht zu dem des Erzeugnisses.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Schritt</th><th><span class="klasse">VERSAND</span></th><th><span class="klasse">PROD</span></th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>validateWave</code></td><td><code>prodPickQty</code></td></tr>
+          <tr><td>2</td><td><code>createLoads</code></td><td><code>prodAllocateWave</code></td></tr>
+          <tr><td>3</td><td><code>allocateWave</code></td><td><code>prodCreateWork</code></td></tr>
+          <tr><td>4</td><td><code>createWork</code></td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose"><strong>Vor der ersten Methode steht ein eigener Schritt, der leicht übersehen wird.</strong> Die auswählbaren Methoden stehen in der Tabelle <code>WHSPostMethod</code>, und die ist <em>mandantenabhängig</em>. In CAI1 war sie leer — null Sätze, während die Demodatenmandanten zwölf bis achtzehn führen. Das Nachschlagefeld der Wellenvorlagenzeile liest genau daraus (<code>WHSPostMethod::findByMethodName</code>), also ließ sich keine einzige Methode zuordnen, ohne dass eine Meldung erschien. Abhilfe: <code>mi=WHSPostMethod</code> („Überprüfungs-/Buchungsmethoden“), Knopf <strong>Methoden erneut generieren</strong>. Danach stehen die Methoden je Wellenvorlagentyp bereit.</p>
+    <p class="prose"><strong>Die deutschen Bezeichnungen sind lückenhaft</strong> — einige Methoden erscheinen mit ihrem technischen Namen. Und eine Falle steckt darin: <code>buildLoads</code> heißt auf Deutsch „Ladungen erstellen“, während das gesuchte <code>createLoads</code> unübersetzt bleibt. Wer nach der deutschen Bezeichnung greift, erwischt die falsche Methode.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Methode</th><th>Anzeige in der Oberfläche</th><th>In CAI1</th></tr></thead>
+        <tbody>
+          <tr><td><code>validateWave</code></td><td>Welle prüfen</td><td><span class="klasse">VERSAND</span> Schritt 1</td></tr>
+          <tr><td><code>createLoads</code></td><td><em>createLoads</em></td><td><span class="klasse">VERSAND</span> Schritt 2</td></tr>
+          <tr><td><code>allocateWave</code></td><td>Welle zuweisen</td><td><span class="klasse">VERSAND</span> Schritt 3</td></tr>
+          <tr><td><code>createWork</code></td><td>Arbeit erstellen</td><td><span class="klasse">VERSAND</span> Schritt 4</td></tr>
+          <tr><td><code>prodPickQty</code></td><td><em>prodPickQty</em></td><td><span class="klasse">PROD</span> Schritt 1</td></tr>
+          <tr><td><code>prodAllocateWave</code></td><td><em>prodAllocateWave</em></td><td><span class="klasse">PROD</span> Schritt 2</td></tr>
+          <tr><td><code>prodCreateWork</code></td><td><em>prodCreateWork</em></td><td><span class="klasse">PROD</span> Schritt 3</td></tr>
+          <tr><td><code>buildLoads</code></td><td>Ladungen erstellen</td><td>nicht verwenden</td></tr>
+          <tr><td><code>replenish</code>, <code>prodReplenish</code></td><td>Wiederbeschaffung</td><td>nicht verwenden — CAI1 hat keinen Nachschub</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose">Die Methodenfolge ist nicht erfunden, sondern aus den Demodaten übernommen: <code>24 Shipping Default</code> und <code>51 Production</code> in USMF tragen genau diese Schritte. Die Bezeichnungen in der Oberfläche sind deutsch, die hinterlegten Methodennamen nicht — beim Einrichten also auf die Reihenfolge achten, nicht auf die Übersetzung.</p>
+    <h3>Die Reaktorabgabe <span class="chip chip-ok">erledigt</span></h3>
+    <p class="prose">Das Kennzeichen <em>Standard-Fertigwarenplatz</em> ließ sich an <code>FERT/ABGABE1</code> nicht setzen: „Für den Lagerplatz ABGABE1 ist keine Arbeitsrichtlinie vorhanden. Für einen nicht von einem Ladungsträger gesteuerten Lagerplatz muss eine Arbeitsrichtlinie vorhanden sein.“ Die Regel steht in <code>WMSLocation.checkAllowedAsOutputLocation</code> und ist im Kommentar unmissverständlich: Ein Ausgabelagerplatz ist zulässig, wenn er <em>ladungsträgergesteuert</em> ist — oder wenn eine Arbeitsrichtlinie das <em>Überspringen der Arbeitserstellung</em> erlaubt.</p>
+    <p class="prose">Damit stehen sich zwei Wege gegenüber, und nur einer passt zum bereits Gebauten:</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Weg</th><th>Was zu tun ist</th><th>Folge</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ladungsträger an der Abgabe</strong></td><td>Profil <code>ABGABE</code> auf <em>Ladungsträgergesteuert = Ja</em></td><td>Die Fertigmeldung legt einen Ladungsträger an, Einlagerungsarbeit entsteht, <code>FERT-EIN</code> und <code>FERT-PUT</code> tun ihren Dienst. <code>ABGABE-OHNE</code> entfällt ersatzlos.</td></tr>
+          <tr><td>Arbeitsrichtlinie <code>ABGABE-OHNE</code></td><td>Richtlinie mit Auftragstypen <em>Einlagerung von Fertigerzeugnissen</em> und <em>Kuppel-/Nebenprodukte</em> auf <em>Nie</em>, begrenzt auf die Abgabeplätze</td><td>Es entsteht <em>keine</em> Einlagerungsarbeit. Die Fertigware bleibt an der Abgabe liegen und wird von Hand umgelagert; Arbeitsvorlage <code>FERT-EIN</code> und Richtlinie <code>FERT-PUT</code> laufen ins Leere.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose"><strong>Entschieden am 13.09.2026: Ladungsträger an der Abgabe.</strong> Die ursprüngliche Festlegung — Vorzone und Reaktorabgabe ohne Ladungsträger — stammt aus einer Zeit, in der die Arbeitsvorlagen noch nicht standen. Für die Vorzone bleibt sie richtig: Dort wird nur <em>abgelegt</em>, und ein Ablageziel braucht keinen Ladungsträger. Für die Abgabe kippt sie, weil dort Arbeit <em>entstehen</em> soll. Ein Gebinde am Reaktorauslass auf eine Palette zu stellen und diese zu scannen, ist für Klebstoffe ohnehin der normale Vorgang. <code>ABGABE-OHNE</code> ist damit aus dem Bauplan gestrichen.</p>
+    <p class="prose">Die Lagerplatzprofile sind über OData nicht erreichbar — weder <code>WarehouseLocationProfiles</code> noch eine Variante davon antwortet. Der Haken <em>Ladungsträgernachverfolgung verwenden</em> am Profil <code>ABGABE</code> ist also in <code>mi=WHSLocationProfile</code> zu setzen, solange dort kein Bestand liegt. Im selben Aufwasch lohnen zwei Kleinigkeiten: <em>Gemischte Artikel</em> und <em>Gemischte Bestandchargen</em> am Profil <code>ABGABE</code> auf Nein — so trägt jede Palette am Reaktorauslass genau eine Charge, was der durchgängigen Rückverfolgung entspricht und den Lagerprofilen <code>FASS-LP</code> und <code>GEB-LP</code> gleicht — und der Name des Profils <code>VERSAND</code>, der „Verandzone“ lautet.</p>
+    <h3>Akzeptanztests <span class="chip chip-ok">6 von 7 bestanden</span></h3>
+    <p class="prose">Stand 04.09.2026: <code>T-WE-FASS</code>, <code>T-ROH-FEFO</code>, <code>T-ROH-VORZONE</code>, <code>T-FERT-EIN</code>, <code>T-VK-PICK</code> und <code>T-VK-VERSAND</code> sind grün. Damit ist die Wegfindung für Wareneingang, Rohmaterialentnahme, Fertigwareneinlagerung und den gesamten Warenausgang belegt. <code>T-KUPP-EIN</code> steht auf inaktiv: In CAI1 gibt es weder Kuppel- noch Nebenprodukte, der Arbeitsauftragstyp hat also nichts, worauf er sich beziehen könnte. Richtlinie <code>KUPP-PUT</code> und Arbeitsklasse <code>KUPP-EIN</code> bleiben als vorbereiteter Weg bestehen; der Test wird aktiviert, sobald eine Formel ein Kuppelprodukt führt.</p>
+    <p class="prose"><strong>Am 10.09.2026 ohne Richtliniencodes erneut gefahren — sechs bestanden, <code>T-KUPP-EIN</code> übersprungen.</strong> Die Codes sind an allen sieben Richtlinien geleert, die acht Vorlagenzeilen tragen ebenfalls keinen. Damit prüfen die Tests denselben Weg, den die Arbeitserstellung nimmt: <code>T-WE-FASS</code> → <code>01-01-01</code>, <code>T-ROH-FEFO</code> → <code>01-01-01</code>, <code>T-ROH-VORZONE</code> → <code>VORZONE1</code>, <code>T-FERT-EIN</code> → <code>01-01-01</code>, <code>T-VK-PICK</code> → <code>01-01-03</code>, <code>T-VK-VERSAND</code> → <code>VERSAND1</code>, je ein ausgewerteter Lagerplatz.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Test</th><th>Gegeben</th><th>Wenn</th><th>Dann</th></tr></thead>
+        <tbody>
+          <tr><td><span class="klasse">T-WE-FASS</span></td><td>Kein Bestand</td><td>Bestellungen · Ablage · <code>WE-PUT</code> · <code>CAI-ROH-001</code> · 200 kg · PROD/<code>ROH</code> · Status <code>FREI</code> · Charge <code>CHG-000003</code></td><td>Zone <code>FASS</code></td></tr>
+          <tr><td><span class="klasse">T-WE-SACK</span></td><td>Kein Bestand · alle zehn FASS-Plätze mit je 200 kg belegt</td><td>wie oben</td><td>Zone <code>SACK</code></td></tr>
+          <tr><td><span class="klasse">T-ROH-PICK</span></td><td>Kein Bestand · <code>CHG-000003</code> 200 kg auf <code>01-01-01</code></td><td>Rohmaterialentnahme · Entnahme · <code>ROH-PICK</code> · <code>CAI-ROH-001</code> · 100 kg · PROD/<code>ROH</code> · Charge <code>CHG-000003</code></td><td>Exakter Platz <code>01-01-01</code></td></tr>
+          <tr><td><span class="klasse">T-ROH-VORZONE</span></td><td>Kein Bestand</td><td>Rohmaterialentnahme · Ablage · <code>ROH-PUT</code> · <code>CAI-ROH-001</code> · 100 kg · PROD/<code>WIP</code></td><td>Zone <code>VORZONE</code></td></tr>
+          <tr><td><span class="klasse">T-FERT-EIN</span></td><td>Kein Bestand</td><td>Einlagerung von Fertigerzeugnissen · Ablage · <code>FERT-PUT</code> · <code>CAI-FERT-001</code> · 30 kg · PROD/<code>FERT</code></td><td>Zone <code>GEBINDE</code></td></tr>
+          <tr><td><span class="klasse">T-VK-PICK</span></td><td>Kein Bestand · <code>FI-001</code> 60 kg auf <code>01-01-03</code></td><td>Aufträge · Entnahme · <code>VK-PICK</code> · <code>CAI-FERT-001</code> · 30 kg · PROD/<code>FERT</code></td><td>Exakter Platz <code>01-01-03</code></td></tr>
+          <tr><td><span class="klasse">T-VK-VERSAND</span></td><td>Kein Bestand</td><td>Aufträge · Ablage · <code>VK-PUT</code> · <code>CAI-FERT-001</code> · 30 kg · PROD/<code>FERT</code></td><td>Zone <code>VERSAND</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose"><strong>Belegbezogene Auftragstypen brauchen einen echten Beleg.</strong> Die Kopfabfrage einer Richtlinie für Bestellungen verknüpft auf die Tabelle <em>Bestellungen</em>; ohne Belegnummer im Testfeld <em>Auftragsnummer</em> liefert sie nichts, und der Test endet mit null ausgewerteten Lagerplätzen bei ansonsten fehlerfreier Einrichtung. <code>T-WE-FASS</code> besteht seit dem 03.09.2026, nachdem die Bestellung <code>CAI1-000002</code> bei Kreditor <code>CAI1-000001</code> über 200 kg <code>CAI-ROH-001</code> nach <code>ROH</code> angelegt und im Test hinterlegt wurde.</p>
+    <p class="prose">Für die beiden Auftragstests gilt dasselbe — und dort fehlt mehr: In CAI1 gibt es weder einen Verkaufsauftrag noch überhaupt einen Debitor. Beides muss vor <code>T-VK-PICK</code> und <code>T-VK-VERSAND</code> entstehen. Die vier produktionsbezogenen Tests kommen dagegen ohne Beleg aus und lassen sich sofort fahren.</p>
+    <p class="prose"><strong>Ein Akzeptanztest kann FEFO in diesem Mandanten nicht beweisen</strong> — das war ein Denkfehler im ersten Entwurf. Weil die Charge in <code>BatchAbove</code> über dem Lagerplatz steht, muss sie im Test vorgegeben werden; die Wegfindung hat dann nichts mehr zu wählen und sucht nur noch den Platz, auf dem diese Charge liegt. Die Tests prüfen also, ob Zone und Platz stimmen, nicht die Chargenauswahl.</p>
+    <p class="prose">Für Richtlinien mit <em>Mehrere Artikel</em> lassen sich keine Akzeptanztests anlegen. Wer das Kennzeichen beim Setzen von <em>Charge aktiviert</em> vorübergehend eingeschaltet hat, muss es also wieder ausschalten, sonst fehlt die Testbarkeit genau dort, wo sie am meisten zählt.</p>
+    <p class="prose">Geprüft werden die Richtlinien mit <strong>Akzeptanztests</strong> — dem Knopf auf der Richtlinienseite. Sie beschreiben je einen Fall nach dem Muster <em>Gegeben – Wenn – Dann</em>: simulierter Bestand, ein Wegfindungsauftrag, ein erwarteter Lagerplatz oder eine erwartete Zone. Der Test rührt den echten Bestand nicht an und ist die einzige belastbare Prüfung, die dieser Baustein zulässt — über die Schnittstelle ist keine der Richtlinienentitäten lesbar. Die Deckungsansicht färbt anschließend ein, welche Richtlinie, Zeile und Aktion den Treffer geliefert haben: gelb geprüft ohne Fund, grün gefunden.</p>
 
     <h3>Wellenvorlagen, Arbeitsrichtlinien, mobile Menüelemente</h3>
     <div class="scroll">
@@ -593,7 +854,7 @@
         <tbody>
           <tr><td>Wellenvorlage</td><td><span class="klasse">VERSAND</span></td><td>Typ Versand · Methoden Erstellen, Zuordnen, Zuteilen, Freigeben — automatisch</td></tr>
           <tr><td>Wellenvorlage</td><td><span class="klasse">PROD</span></td><td>Typ Produktionsauftrag · für die Rohmaterialentnahme bei Auftragsfreigabe</td></tr>
-          <tr><td>Arbeitsrichtlinie</td><td><span class="klasse">ABGABE-OHNE</span></td><td>Auftragstypen <em>Einlagerung von Fertigerzeugnissen</em> und <em>Einlagerung von Kuppel- und Nebenprodukten</em> auf <em>Nie</em>, begrenzt auf die Plätze der Zone ABGABE. Zwingend, weil dort kein Ladungsträger geführt wird.</td></tr>
+          <tr><td>Lagerplatzprofil</td><td><span class="klasse">ABGABE</span></td><td><em>Ladungsträgernachverfolgung verwenden = Ja</em>. Damit ist die Reaktorabgabe ein zulässiger Ausgabelagerplatz und die Fertigmeldung erzeugt Einlagerungsarbeit. Eine Arbeitsrichtlinie wird dann nicht gebraucht.</td></tr>
           <tr><td>Menüelement</td><td><span class="klasse">WE-REG</span></td><td>Ladungsträger-Wareneingang und Einlagerung</td></tr>
           <tr><td>Menüelement</td><td><span class="klasse">KOMM</span></td><td>Systemgesteuerte Kommissionierung, Arbeitspool VERSAND</td></tr>
           <tr><td>Menüelement</td><td><span class="klasse">ROH-ENT</span></td><td>Rohmaterialentnahme, Arbeitspool PROD</td></tr>
@@ -603,6 +864,22 @@
         </tbody>
       </table>
     </div>
+
+    <h3>Fehlmenge und Chargenwechsel <span class="chip chip-open">geplant</span></h3>
+    <p class="prose">Bei <code>BatchAbove</code> lässt sich die Charge innerhalb einer Lagerarbeit nicht tauschen — weder am Gerät noch an der Arbeitsposition. <em>Lagerplatz übersteuern</em>, <em>Lagerplatz ändern</em> und die manuelle Artikelneuzuteilung wechseln nur Platz und Ladungsträger; die Neuzuteilung übernimmt ausdrücklich die Dimensionen über dem Lagerplatz (<code>WHSWorkLineReallocatorBase</code>, <code>initInventDimParmAboveLocation</code>) und bietet daher nur Plätze mit derselben Charge an. Ein Chargenwechsel heißt immer: Arbeit beseitigen, an der Auftrags- oder Formelposition umreservieren, neu freigeben. Die Fehlmenge ist der Weg, auf dem das Lager diesen Vorgang selbst anstößt.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Objekt</th><th>Schlüssel</th><th>Einstellung</th></tr></thead>
+        <tbody>
+          <tr><td>Regulierungstyp</td><td><span class="klasse">FEHL</span></td><td><em>Reservierungen entfernen = Ja</em> · <code>mi=WHSAdjustmentType</code></td></tr>
+          <tr><td>Arbeitsausnahme</td><td><span class="klasse">FEHL-WEG</span></td><td>Ausnahmetyp <em>Entnahme mit unzureichender Menge</em> · <em>Bestandsregulierung = Ja</em> · Standardmäßiger Regulierungstypcode <code>FEHL</code> · <em>Artikelneuzuteilung = Keine</em>. Für Ware, die physisch nicht da ist: Die Menge wird ausgebucht, die Reservierung am Platz aufgehoben.</td></tr>
+          <tr><td>Arbeitsausnahme</td><td><span class="klasse">FEHL-CHG</span></td><td>Ausnahmetyp <em>Entnahme mit unzureichender Menge</em> · <em>Bestandsregulierung = Nein</em> · <em>Artikelneuzuteilung = Keine</em>. Für Ware, die da ist, aber nicht passt: kein Ausbuchen, die Arbeitsposition wird gekürzt, das Büro reserviert um.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="prose"><strong><em>Reservierungen entfernen</em> sitzt am Regulierungstyp, nicht an der Ausnahme</strong> — die Ausnahme verweist nur über <em>Standardmäßiger Regulierungstypcode</em> darauf. Wirksam wird das Kennzeichen nur zusammen mit einer Bestandsregulierung (<code>WhsWorkExecute</code> liest <code>WHSAdjustmentType.RemoveReservation</code> im Zuge der Anpassung). Eine Ausnahme „Reservierung entfernen, aber nichts ausbuchen“ gibt es deshalb nicht; <code>FEHL-CHG</code> ist das Signal vom Lager, der saubere Weg im Büro bleibt <em>Arbeit stornieren</em>.</p>
+    <p class="prose">Im Büro je nach Fortschritt: <strong>vor der Freigabe</strong> nur umreservieren. <strong>Arbeit offen</strong>: Arbeit stornieren (<code>mi=WHSWorkTableListPage</code>), umreservieren, erneut freigeben. <strong>Schon kommissioniert</strong>: beim Auftrag in der Ladung <em>Kommissionierte Menge reduzieren</em> oder die Umkehr abgeschlossener Arbeit (<code>mi=WHSReverseWork</code> — im Deutschen ebenfalls mit „Arbeit stornieren“ beschriftet, dasselbe Label <code>@WAX610</code> wie das Stornieren offener Arbeit); beim Produktionsauftrag <em>Stop and unpick</em> auf der Registerkarte Lager, danach die Ware aus der Vorzone physisch zurückholen. Ungeprüft ist, dass nach dem Stornieren die Reservierung samt alter Charge an der Position stehen bleibt — das folgt aus der WMS-Logik und wird mit dem Test unten belegt.</p>
+    <p class="prose">Test, sobald Schritt 7 steht: Für <code>CAI-FERT-001</code> gibt es mit <code>FI-001</code> (60 kg auf <code>01-01-03</code>) nur eine Charge mit Bestand; <code>CHG-000009</code> existiert ohne Bestand. Für einen Chargenwechsel braucht der Test beide. Das Set <code>CAI-SET-001</code> hat keinen Bestand und taugt erst nach einer Produktion. Ohne mobile App lässt sich nur der Büroweg prüfen; die Fehlmenge selbst wird ausschließlich am Gerät gemeldet.</p>
   </section>
 
   <section>
@@ -630,8 +907,9 @@
       <div class="trap">
         <div class="trap-n">3</div>
         <div class="trap-body">
-          <h3>Lagerlayout aufbauen <span class="chip chip-info">4–6 h</span></h3>
-          <p>Zonengruppen, Zonen, Lagerplatztypen, Lagerplatzprofile und Lagerplatzformat nach dem Bauplan oben, dann die 33 Plätze über den Assistenten erzeugen. Die Lagerplatztypen für Bereitstellung und Endversand in den Parametern hinterlegen — ohne sie schlägt die Wellenverarbeitung fehl.</p>
+          <h3>Lagerlayout aufbauen <span class="chip chip-ok">erledigt</span></h3>
+          <p>Zonengruppen, Zonen, Lagerplatztypen, Lagerplatzformate und Lagerplatzprofile nach den Tabellen oben. Die Lagerplatztypen für Bereitstellung und Endversand in den Parametern hinterlegen — ohne sie schlägt die Wellenverarbeitung fehl.</p>
+          <p><strong>Vor den Lagerplätzen müssen die Lagerorte aktiviert sein.</strong> Der Assistent weist sonst ab: „Lagerplätze können nur für WHS-aktivierte Lagerorte erstellt werden.“ Die Aktivierung aus Schritt 4 gehört also vorgezogen — erst die drei Lagerorte auf WMS, dann die 33 Plätze. Nur wenn ein Lagerort bereits Plätze hat, kehrt sich das um; dann verlangt die Aktivierung, dass jedem vorhandenen Platz ein Profil zugeordnet ist.</p>
         </div>
       </div>
 
@@ -642,7 +920,8 @@
           <p>Der Weg hängt daran, ob ein Artikel je eine Lagerbuchung hatte. <strong>Artikel ohne Historie</strong> lassen sich direkt umstellen: Gruppe am globalen Produkt leeren, dann am freigegebenen Artikel Gruppe, Hierarchie und Einheitensequenzgruppe setzen — alles über die Schnittstelle.</p>
           <p><strong>Artikel mit Historie brauchen zwei Stufen.</strong> Ein direkter Wechsel zwischen Nicht-WMS und WMS ist dauerhaft gesperrt, sobald Lagerbuchungen existieren; Ausbuchen und Lagerabschluss ändern daran nichts. Erst auf eine Nicht-WMS-Gruppe <em>mit</em> aktiver Lagerplatzdimension wechseln — <code>SiteWH</code> → <code>SiteWHLoc</code>, beide nicht WMS, die Sperre greift nicht. Danach nimmt das Migrationswerkzeug den Artikel an, denn es verlangt genau diese aktive Lagerplatzdimension in der Quellgruppe. Anträge anlegen, in der Oberfläche prüfen und verarbeiten.</p>
           <p>Danach über <em>Lagerorteinrichtung aktivieren</em> die drei Lagerorte umstellen und allen Plätzen ein Profil zuordnen. Zuletzt den Bestand mit Lagerplatz, Ladungsträger und Status <code>FREI</code> neu einbuchen — das ist zugleich die Probe, ob die Kette trägt.</p>
-          <p class="why">Stand 31.08.2026: <strong>Die Artikelseite ist fertig.</strong> Alle zehn freigegebenen Artikel stehen auf <code>WMS</code> mit Nachverfolgung <code>Batch-Phy</code>, Reservierungshierarchie <code>BatchAbove</code> und Einheitensequenzgruppe <code>KG-GEB</code> beziehungsweise <code>STK-PAL</code> beim Set. Vier davon direkt, sechs über den zweistufigen Weg mit Ausbuchung (Journal <code>CAI1-000012</code>) und Migrationswerkzeug. Offen ist die Lagerortseite — sie setzt das Layout aus Schritt 3 voraus.</p>
+          <p class="why">Stand 31.08.2026: <strong>Die Artikelseite ist fertig.</strong> Alle zehn freigegebenen Artikel stehen auf <code>WMS</code> mit Nachverfolgung <code>Batch-Phy</code>, Reservierungshierarchie <code>BatchAbove</code> und Einheitensequenzgruppe <code>KG-GEB</code> beziehungsweise <code>STK-PAL</code> beim Set. Vier davon direkt, sechs über den zweistufigen Weg mit Ausbuchung (Journal <code>CAI1-000012</code>) und Migrationswerkzeug.</p>
+          <p class="why">Stand 01.09.2026: <strong>Auch die Lagerortseite steht.</strong> <code>ROH</code>, <code>WIP</code> und <code>FERT</code> sind WHS-aktiviert, die 33 Lagerplätze sind angelegt und tragen alle Zone und Profil. Schritt 3 und 4 sind damit abgeschlossen; als Nächstes kommen die Arbeitsprozesse aus Schritt 5.</p>
         </div>
       </div>
 
@@ -650,7 +929,7 @@
         <div class="trap-n">5</div>
         <div class="trap-body">
           <h3>Arbeitsprozesse einrichten <span class="chip chip-info">1–2 Tage</span></h3>
-          <p>Arbeitsklassen, Arbeitspools, Arbeitsvorlagen und Lagerplatzrichtlinien nach dem Bauplan. Für den Abgang die Strategie <em>FEFO-Chargenreservierung</em> nutzen. Wellenvorlagen für Versand und Produktionsauftrag. Die Arbeitsrichtlinie <code>ABGABE-OHNE</code> nicht vergessen — ohne sie scheitert die erste Fertigmeldung.</p>
+          <p>Arbeitsklassen, Arbeitspools, Arbeitsvorlagen und Lagerplatzrichtlinien nach dem Bauplan. Für den Abgang die Strategie <em>FEFO-Chargenreservierung</em> nutzen. Wellenvorlagen für Versand und Produktionsauftrag. Das Profil <code>ABGABE</code> auf Ladungsträgernachverfolgung stellen — ohne das scheitert die erste Fertigmeldung.</p>
         </div>
       </div>
 
@@ -690,7 +969,8 @@
           <tr><td><code>WHSLocationType</code></td><td>Lagerplatztypen</td><td>WE, LAGER, BEREIT, VERSAND, PROD, SPERR</td></tr>
           <tr><td><code>WHSLocationProfile</code></td><td>Lagerplatzprofile</td><td>Ladungsträgerführung, Mischbarkeit, Kapazität</td></tr>
           <tr><td><code>WHSLocationFormat</code></td><td>Lagerplatzformate</td><td>Aufbau der Platznummern</td></tr>
-          <tr><td><code>WMSLocationWizard</code></td><td>Lagerplätze</td><td>Assistent zum Erzeugen der Plätze</td></tr>
+          <tr><td><code>WHSLocationBuild</code></td><td>Lagerplatz-Setup-Assistent</td><td>Erzeugt Plätze aus den Segmenten des Formats</td></tr>
+          <tr><td><code>WHSLocation</code></td><td>Lagerplätze</td><td>Einzelne Flächen von Hand anlegen und pflegen</td></tr>
           <tr><td><code>InventTableStorageDimensionGroupChange</code></td><td>Lagerdimensionsgruppe für Artikel ändern</td><td>Artikelumstellung inklusive Validierung</td></tr>
           <tr><td><code>InventLocationWHSProcessEnablement</code></td><td>Lagerorteinrichtung aktivieren</td><td>Lagerorte auf WMS umstellen</td></tr>
           <tr><td><code>WHSWorkClass</code> · <code>WHSWorkPool</code></td><td>Arbeitsklassen · Arbeitspools</td><td>Einteilung der Arbeit</td></tr>
@@ -699,7 +979,11 @@
           <tr><td><code>WHSWaveTemplateTable</code></td><td>Wellenvorlagen</td><td>Versand und Produktionsauftrag</td></tr>
           <tr><td><code>WHSWorkPolicy</code></td><td>Arbeitsrichtlinien</td><td>Wo bewusst keine Arbeit entsteht</td></tr>
           <tr><td><code>WHSRFMenuItem</code> · <code>WHSRFMenu</code></td><td>Menüelemente des mobilen Geräts · Menü</td><td>Bedienung am Gerät</td></tr>
-          <tr><td><code>WHSWorker</code></td><td>Arbeitskraft</td><td>Anmeldung, Lagerortzuordnung, Menü</td></tr>
+          <tr><td><code>WHSWorker</code></td><td>Arbeitskraft</td><td>Anmeldung, Lagerortzuordnung, Menü, <em>Manuelle Artikelneuzuordnung zulassen</em></td></tr>
+          <tr><td><code>WHSWorkException</code></td><td>Arbeitsausnahmen</td><td>Fehlmenge: Ausnahmetyp <em>Entnahme mit unzureichender Menge</em></td></tr>
+          <tr><td><code>WHSAdjustmentType</code></td><td>Regulierungstypen</td><td><em>Reservierungen entfernen</em></td></tr>
+          <tr><td><code>WHSWorkTableListPage</code></td><td>Alle Arbeit</td><td>Offene Arbeit stornieren vor dem Umreservieren</td></tr>
+          <tr><td><code>WHSReverseWork</code></td><td>Arbeit stornieren</td><td>Abgeschlossene Arbeit umkehren — gleiche Beschriftung wie das Stornieren offener Arbeit</td></tr>
           <tr><td><code>WHSLicensePlate</code></td><td>Ladungsträger</td><td>Kontrolle nach dem Einbuchen</td></tr>
         </tbody>
       </table>
@@ -728,13 +1012,14 @@
         <div class="trap-body">
           <h3>Charge über Lagerplatz heißt: Charge steht vorher fest</h3>
           <p>Eine Ladung lässt sich nicht für eine Teilmenge freigeben, solange die Dimensionen oberhalb des Lagerplatzes nicht gesetzt sind — die Meldung verlangt, die Zeile zu reservieren und neu anzulegen. Wer das nicht weiß, sucht den Fehler in der Wellenvorlage.</p>
+          <p>Das gilt <strong>auch am Wareneingang</strong>, und das überrascht: Über dem Lagerplatz stehen in <code>BatchAbove</code> Standort, Lagerort, Charge und Bestandsstatus. Fehlt die Charge, bricht schon die Wegfindung ab — „Der Test ist fehlgeschlagen, weil nicht alle Dimensionen über dem Lagerplatz angegeben sind.“ Die Chargennummer muss also bereits bei der Zugangsregistrierung feststehen, nicht erst beim Einlagern. Für die Beschaffung heißt das: Charge auf der Bestellzeile oder bei der Registrierung vergeben, sonst entsteht keine Einlagerungsarbeit.</p>
         </div>
       </div>
       <div class="trap">
         <div class="trap-n">04</div>
         <div class="trap-body">
           <h3>Fertigmeldung auf einen Platz ohne Ladungsträger</h3>
-          <p>Ein Ausgabelagerplatz ohne Ladungsträgerführung ist nur zulässig, wenn für ihn eine Arbeitsrichtlinie existiert, die die Einlagerungsarbeit unterdrückt — für Fertigerzeugnisse und für Kuppel- und Nebenprodukte jeweils getrennt. Genau das leistet <code>ABGABE-OHNE</code> im Bauplan.</p>
+          <p>Ein Ausgabelagerplatz ohne Ladungsträgerführung ist nur zulässig, wenn eine Arbeitsrichtlinie die Einlagerungsarbeit unterdrückt — die Richtlinie ist also ein Verzicht, kein Freischalter. Wer die Arbeit haben will, braucht am Profil die Ladungsträgernachverfolgung. CAI1 hat sich dafür entschieden.</p>
         </div>
       </div>
       <div class="trap">
@@ -754,6 +1039,14 @@
       </div>
       <div class="trap">
         <div class="trap-n">07</div>
+        <div class="trap-body">
+          <h3>FEFO braucht „Charge aktiviert“ — die Meldung nennt es anders</h3>
+          <p>Die Strategie <em>FEFO-Chargenreservierung</em> lässt sich erst wählen, wenn in der Aktionszeile der Lagerplatzrichtlinie das Kontrollkästchen <em>Charge aktiviert</em> gesetzt ist. Es schaltet die zugrunde liegende Abfrage von <code>WHSLocDirActionPick</code> auf die Chargenvariante um; ohne Chargendaten in der Abfrage kann FEFO nicht sortieren. Die Fehlermeldung <code>@WAX4152</code> spricht allerdings von „Stapelverarbeitung“ — dasselbe Feld, nur einmal als Charge und einmal als Batchjob übersetzt.</p>
+          <p>Steht am Richtlinienkopf <em>Mehrere SKUs</em> auf Ja, muss das zuerst aus: „Deaktivieren Sie ‚Mehrere SKUs‘, bevor Sie ‚Charge aktiviert‘ auf ‚Ja‘ festlegen.“ Danach lässt es sich wieder einschalten.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">08</div>
         <div class="trap-body">
           <h3>Ein Lagerplatzprofil je Platz, und nur eines</h3>
           <p>Beim Aktivieren der Lagerorteinrichtung muss jedem Platz genau ein Profil zugeordnet sein. Für Arbeitsrichtlinien gilt dieselbe Strenge in der anderen Richtung: Derselbe Lagerplatz darf nicht in zwei Richtlinien auftauchen.</p>

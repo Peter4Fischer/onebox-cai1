@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produktprogrammplanung CAI1</title>
+<meta name="claude:search" content="Bauplan für die Produktprogrammplanung im Dynamics-365-Mandanten CAI1, einer Klebstoff-Prozessfertigung. Die Seite hält die Planungsstrategie fest — Fertigwaren über Periode und Planzahlen, Rohstoffe über Min./Max. — und nennt jeden Feldwert für Dispositionssteuerungsgruppen, Artikeldeckung, Pläne und die begrenzte Kapazität. Sie liest sich als technisches Umsetzungspapier mit Tabellen, Statuskarten und einer nummerierten Liste von Stolpersteinen; verwandte Begriffe sind Bedarfsrechnung, MRP, Master Planning, Bestellvorschlag und Kapazitätsterminierung.">
+
+<style>
+  :root {
+    --ground:      #F3F6F7;
+    --surface:     #FFFFFF;
+    --surface-alt: #EAF0F1;
+    --ink:         #16232B;
+    --ink-soft:    #4C5F69;
+    --ink-faint:   #7A8C95;
+    --rule:        #D3DDE1;
+    --rule-strong: #B4C4CA;
+    --accent:      #0B5D5A;
+    --accent-soft: #E0EEED;
+    --ok:          #2C6E49;
+    --ok-soft:     #E3F0E7;
+    --open:        #8A5A00;
+    --open-soft:   #FAF0DA;
+
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 68ch;
+    --step-0: 1rem;
+    --step-1: 1.15rem;
+    --step-2: 1.42rem;
+    --step-3: 1.85rem;
+    --step-4: 2.6rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #0F171B;
+      --surface:     #151F25;
+      --surface-alt: #1B282E;
+      --ink:         #E5ECEF;
+      --ink-soft:    #A0B2BA;
+      --ink-faint:   #74868F;
+      --rule:        #26353C;
+      --rule-strong: #35474F;
+      --accent:      #5FC9BE;
+      --accent-soft: #14302E;
+      --ok:          #6DBF8C;
+      --ok-soft:     #16281D;
+      --open:        #D9A441;
+      --open-soft:   #2A2314;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #0F171B;
+    --surface:     #151F25;
+    --surface-alt: #1B282E;
+    --ink:         #E5ECEF;
+    --ink-soft:    #A0B2BA;
+    --ink-faint:   #74868F;
+    --rule:        #26353C;
+    --rule-strong: #35474F;
+    --accent:      #5FC9BE;
+    --accent-soft: #14302E;
+    --ok:          #6DBF8C;
+    --ok-soft:     #16281D;
+    --open:        #D9A441;
+    --open-soft:   #2A2314;
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--step-0);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0 1.5rem 6rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 78rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .prose { max-width: var(--measure); }
+
+  /* ---------- Kopf ---------- */
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 4rem 0 2rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: var(--step-4);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .standfirst {
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    margin: 0;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1.25rem 2rem;
+    margin: 0;
+    padding: 1rem 0 0;
+  }
+  .facts div { display: flex; flex-direction: column; gap: 0.15rem; }
+  .facts dt {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .facts dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  /* ---------- Abschnitte ---------- */
+
+  section { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  h2 {
+    font-family: var(--serif);
+    font-size: var(--step-3);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-size: var(--step-1);
+    font-weight: 650;
+    line-height: 1.3;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  p { margin: 0; }
+  .prose p + p { margin-top: 0.9rem; }
+
+  /* ---------- Statuskarten ---------- */
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .card-ok    { border-top: 3px solid var(--ok); }
+  .card-part  { border-top: 3px solid var(--open); }
+  .card-note  { border-top: 3px solid var(--accent); }
+
+  .card h3 { font-size: var(--step-0); }
+  .card p { font-size: 0.92rem; color: var(--ink-soft); }
+
+  .chip {
+    align-self: flex-start;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+  .chip-ok   { background: var(--ok-soft);   color: var(--ok); }
+  .chip-open { background: var(--open-soft); color: var(--open); }
+  .chip-info { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---------- Tabellen ---------- */
+
+  .scroll {
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.62rem 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  thead th {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody th {
+    font-weight: 650;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  td.num, th.num { font-variant-numeric: tabular-nums; }
+  td.num { text-align: right; }
+  thead th.num { text-align: right; }
+
+  code, .k {
+    font-family: var(--mono);
+    font-size: 0.87em;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-alt);
+    padding: 0.08em 0.34em;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  td code, td .k { background: none; padding: 0; }
+
+  .klasse {
+    font-family: var(--mono);
+    font-weight: 650;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .caption {
+    font-size: 0.84rem;
+    color: var(--ink-faint);
+    max-width: var(--measure);
+  }
+
+  /* ---------- Festlegungen ---------- */
+
+  .items { display: flex; flex-direction: column; gap: 0.9rem; }
+
+  .item {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 3px;
+    padding: 1.1rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .item-open { border-left-color: var(--open); }
+
+  .item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem 0.9rem;
+  }
+  .item-head h3 { font-size: var(--step-0); }
+  .item p { font-size: 0.92rem; color: var(--ink-soft); max-width: var(--measure); }
+  .item .why {
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    border-top: 1px dashed var(--rule);
+    padding-top: 0.5rem;
+  }
+
+  /* ---------- Zeitgrenzen ---------- */
+
+  .fence {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .fence-row {
+    display: grid;
+    grid-template-columns: 17rem 1fr 4rem;
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .fence-name {
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+  .fence-track {
+    background: var(--surface-alt);
+    border-radius: 2px;
+    height: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .fence-bar {
+    height: 100%;
+    background: var(--accent-soft);
+    border-right: 2px solid var(--accent);
+    border-radius: 2px 0 0 2px;
+  }
+  .fence-bar.warn {
+    background: var(--open-soft);
+    border-right-color: var(--open);
+  }
+  .fence-days {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    text-align: right;
+  }
+  .fence-axis {
+    display: grid;
+    grid-template-columns: 17rem 1fr 4rem;
+    gap: 0 1rem;
+    margin-top: 0.2rem;
+  }
+  .fence-ticks {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    border-top: 1px solid var(--rule);
+    padding-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Stolpersteine und Schritte ---------- */
+
+  .traps { display: flex; flex-direction: column; gap: 0; }
+
+  .trap {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .trap:last-child { border-bottom: none; }
+
+  .trap-n {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.15rem;
+  }
+  .trap-body { display: flex; flex-direction: column; gap: 0.45rem; }
+  .trap-body h3 { font-size: var(--step-0); }
+  .trap-body p { font-size: 0.92rem; color: var(--ink-soft); max-width: var(--measure); }
+
+  /* ---------- Beweis-Block ---------- */
+
+  .proof {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 1.5rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .proof h3 { color: var(--accent); }
+  .proof p { font-size: 0.92rem; color: var(--ink-soft); max-width: var(--measure); }
+  .proof-rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1rem 2rem;
+    margin: 0;
+  }
+  .proof-rows div { display: flex; flex-direction: column; gap: 0.1rem; }
+  .proof-rows dt {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .proof-rows dd {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  li { font-size: 0.94rem; color: var(--ink-soft); }
+  li::marker { color: var(--accent); }
+
+  footer {
+    border-top: 1px solid var(--rule-strong);
+    padding-top: 1.25rem;
+    font-size: 0.86rem;
+    color: var(--ink-faint);
+    max-width: var(--measure);
+  }
+
+  a { color: var(--accent); }
+  a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  @media (max-width: 52rem) {
+    .fence-row, .fence-axis { grid-template-columns: 11rem 1fr 3.5rem; }
+  }
+
+  @media (max-width: 40rem) {
+    :root { --step-4: 2rem; --step-3: 1.55rem; }
+    body { padding: 0 1rem 4rem; }
+    .trap { grid-template-columns: 1.9rem 1fr; }
+    .fence-row, .fence-axis { grid-template-columns: 1fr 3.5rem; }
+    .fence-name { grid-column: 1 / -1; }
+    .fence-ticks { grid-column: 1; }
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Bauplan · Dynamics 365 F&amp;O</p>
+    <h1>Produktprogrammplanung CAI1</h1>
+    <p class="standfirst">Der Motor ist nicht wählbar: Die Planungsoptimierung lässt sich auf einer Onebox nicht installieren, CAI1 plant also mit dem abgekündigten eingebauten Motor — der für Prozessfertigung ohnehin mehr kann. Die Strategie ist entschieden: <strong>Mischform</strong>. Fertigwaren laufen auf Bedarf und Planzahlen, Rohstoffe über Min./Max. mit Sicherheitsbestand. Die Planzahl steht bei <strong>100 Gebinden in der Woche</strong> — und trifft damit die Maschinen genau: eine Woche, ein Chargenpaar, ein Abfüllauftrag. Dieses Papier hält die Festlegungen fest und nennt jeden Wert, der zu setzen ist.</p>
+    <dl class="facts">
+      <div><dt>Umgebung</dt><dd>usnconeboxax1aos<br>.cloud.onebox.dynamics.com</dd></div>
+      <div><dt>Version</dt><dd>10.0.48 · Plattform 7.0.7996.43</dd></div>
+      <div><dt>Mandant</dt><dd>CAI1 · Standort PROD</dd></div>
+      <div><dt>Stand</dt><dd>23.12.2026</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <h2>Ausgangslage</h2>
+    <p class="prose">Die Planung ist nicht unberührt: Am 25.08.2026 liefen zwei Bedarfsrechnungen, sie haben vier Bestellvorschläge erzeugt, und die Objekte aus der Mandantenanlage stehen alle da. Was fehlt, sind die Werte, mit denen der Motor rechnen soll — kein Artikel trägt eine Dispositionssteuerungsgruppe, die Artikeldeckung ist leer, und die Standardauftragseinstellungen stehen durchgehend auf Null.</p>
+
+    <div class="status-grid">
+      <article class="card card-ok">
+        <span class="chip chip-ok">Läuft</span>
+        <h3>Der Motor rechnet</h3>
+        <p>Zwei Läufe am 25.08.2026, sechs Artikel, vier Bestellvorschläge. <em>Alle Planungsprozesse deaktivieren</em> steht auf Nein — der gelbe Balken, der in <code>mandant-cai1.html</code> notiert ist, ist damit erledigt.</p>
+      </article>
+      <article class="card card-ok">
+        <span class="chip chip-ok">Erledigt 06.10.</span>
+        <h3>Artikelzuordnung und Artikeldeckung</h3>
+        <p>Vorher war <code>INVENTTABLE.REQGROUPID</code> bei allen zehn Artikeln leer und die Artikeldeckung hatte null Zeilen — alles fiel auf die allgemeine Gruppe mit Einzelbedarf zurück. Jetzt stehen die drei Erzeugnisse auf <code>FERT</code>, die sieben Rohstoffe auf <code>ROH</code>, und sieben Deckungszeilen tragen Minimum, Maximum und die Auffüllmethode.</p>
+      </article>
+      <article class="card card-ok">
+        <span class="chip chip-ok">Erledigt 06.10.</span>
+        <h3>Mengen und Zeiten</h3>
+        <p>Die Standardauftragseinstellungen standen durchgehend auf Null — ohne Durchlaufzeit, ohne Mengenmodifikatoren, ohne Standardlagerort. Deshalb trugen alle vier Vorschläge vom 25.08. das Laufdatum als Bedarfsdatum. Jetzt stehen Bestellzeiten und Beschaffungslose je Rohstoff, Produktionszeiten und Ansatzgrößen je Erzeugnis, dazu <code>PROD</code> mit <code>ROH</code> beziehungsweise <code>FERT</code>.</p>
+      </article>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Objekt</th><th>Schlüssel</th><th>Ist-Werte</th><th>Bewertung</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Dispositionssteuerungsgruppe<br><span class="chip chip-ok">ersetzt</span></th>
+            <td><span class="klasse">Gruppe</span> „Standard“</td>
+            <td>Dispositionsverfahren <em>Einzelbedarf</em>, Sammelbedarfsintervall 0, Planungszeitraum 100, Stücklistenauflösung 100, negative Tage 2, positive Tage 100, Kalender <code>KAL</code></td>
+            <td>Bleibt als Rückfallgruppe, bekommt aber das Verfahren <em>Manuell</em></td>
+          </tr>
+          <tr>
+            <th scope="row">Produktprogrammplan</th>
+            <td><span class="klasse">Produktpro</span> „Standard“</td>
+            <td>Grobterminierung, Planzahlenmodell <code>CAI01</code>, Reduzierung <em>Kein</em>, Lagerbestand und Lagerbuchungen einbezogen, Haltbarkeitsdaten verwenden = Ja, alle Zeitgrenzen 100</td>
+            <td>Wird durch zwei Pläne ersetzt — statisch und dynamisch</td>
+          </tr>
+          <tr>
+            <th scope="row">Parameter</th>
+            <td>—</td>
+            <td>Statischer und dynamischer Plan beide <code>Produktpro</code>, Absatzplanung leer, allgemeine Gruppe <code>Gruppe</code>, Kalender des heutigen Tages leer</td>
+            <td>Pläne trennen, Kalender setzen</td>
+          </tr>
+          <tr>
+            <th scope="row">Artikeldeckung</th>
+            <td>—</td>
+            <td>0 Zeilen</td>
+            <td>Je Artikel und Lagerort anzulegen</td>
+          </tr>
+          <tr>
+            <th scope="row">Planzahlen</th>
+            <td><span class="klasse">CAI01</span></td>
+            <td>Eine Bedarfszeile: <code>CAI-SET-001</code>, 2 Stück</td>
+            <td>Reicht als Testfall, nicht als Plan</td>
+          </tr>
+          <tr>
+            <th scope="row">Auftragsvorschlagstyp</th>
+            <td>je Artikel</td>
+            <td><code>CAI-FERT-001</code>, <code>CAI-FERT-002</code>, <code>CAI-SET-001</code> → Produktion; die sieben Rohstoffe → Bestellung</td>
+            <td>Passt</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="proof">
+      <h3>Der Lauf vom 25.08.2026, nachgerechnet</h3>
+      <p>Die vier Vorschläge erklären sich vollständig aus der einen Planzahlenzeile — zwei Gebinde <code>CAI-SET-001</code> à 20 kg Harz und 10 kg Härter:</p>
+      <dl class="proof-rows">
+        <div><dt>CAI-SET-001</dt><dd>2 ea · Produktionsauftrag</dd></div>
+        <div><dt>CAI-FERT-002</dt><dd>20 kg · Chargenauftrag</dd></div>
+        <div><dt>CAI-ROH-006</dt><dd>13 kg · Bestellung</dd></div>
+        <div><dt>CAI-ROH-007</dt><dd>1 kg · Bestellung</dd></div>
+      </dl>
+      <p>13 kg Polyamidoamin-Härter sind genau 65 % von 20 kg, 1 kg Beschleuniger sind 5 % — die Härterformel, auf 20 kg herunterskaliert. Dass für <code>CAI-FERT-001</code> kein Vorschlag entstand, lag am damaligen Harzbestand im Lagerort <code>FERT</code>; Quarzmehl und Kieselsäure deckte der Rohstoffbestand. Der Motor arbeitet also korrekt — er arbeitet nur ohne Vorgaben.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Der Motor ist vorgegeben</h2>
+    <p class="prose">Die Planungsoptimierung kommt als Add-in aus Lifecycle Services und verlangt eine LCS-verwaltete Hochverfügbarkeitsumgebung ab Tier 2. Auf einer Onebox bricht die Installation ab — Microsoft sagt das ausdrücklich und empfiehlt, sie abzubrechen. Für CAI1 bleibt damit der eingebaute Motor, und das ist hier kein Verlust:</p>
+    <ul>
+      <li><strong>Planungsformeln und Artikelsubstitution über Plangruppen</strong> unterstützt die Planungsoptimierung bis heute nicht — beides ist in der Prozessfertigung der Normalfall, sobald mit Kuppelprodukten oder Austauschrohstoffen gearbeitet wird.</li>
+      <li><strong>Fähig-zu-liefern (CTP)</strong> aus dem Kundenauftrag läuft unter der Planungsoptimierung in eine Fehlermeldung. Mit dem eingebauten Motor ist es nutzbar.</li>
+      <li><strong>Prioritätsgesteuerte Planung und DDMRP</strong> fallen umgekehrt weg — sie setzen die Planungsoptimierung voraus. Entkopplungspunkte als Verfahren stehen in CAI1 also nicht zur Verfügung; die Rohstoffpuffer entstehen über Min./Max.</li>
+    </ul>
+    <p class="prose">Mit Abkündigung meint Microsoft: keine neuen Funktionen, Support nur bei blockierenden Fehlern. Ein Entfernungstermin ist nicht angekündigt, für lokale Installationen gilt die Abkündigung gar nicht. Erscheint bei einem Lauf die Meldung hinter <code>ReqCalcScheduleItemTablePlanningOptimizationFitError</code>, ist das ein Hinweis auf die Migration — der Lauf selbst ist erfolgreich durchgelaufen.</p>
+  </section>
+
+  <section>
+    <h2>Die getroffenen Festlegungen</h2>
+
+    <div class="items">
+      <article class="item">
+        <div class="item-head"><h3>Fertigwaren über Periode, nicht über Einzelbedarf</h3><span class="chip chip-info">Sammelbedarfsintervall 7 Tage</span></div>
+        <p>Einzelbedarf erzeugt je Bedarf einen eigenen Chargenauftrag — bei einem Reaktor, der 2.000 kg in einem Ansatz fährt, ist das die falsche Losgröße. Das Verfahren <em>Periode</em> bündelt allen Bedarf einer Woche zu einem Auftrag und legt ihn auf den ersten Tag der Periode.</p>
+        <p class="why">Haltbarkeit begrenzt die Periode nach oben: Microsoft empfiehlt ein Sammelbedarfsintervall kürzer als die Haltbarkeitsdauer. Bei 540 Tagen auf Harz und Härter ist eine Woche unkritisch.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head"><h3>Rohstoffe über Min./Max. mit Sicherheitsbestand</h3><span class="chip chip-info">Mindestbestand auffüllen: Heutiges Datum + Beschaffungszeit</span></div>
+        <p>Füllstoffe und Harze sind planbar im Verbrauch und gehen in beide Formeln ein — Quarzmehl und pyrogene Kieselsäure stehen in Harz <em>und</em> Härter. Min./Max. hält den Puffer, ohne dass jede Charge eine eigene Bestellung auslöst. Die Wiederbeschaffung füllt bis zum Maximum auf, sobald der prognostizierte Bestand unter das Minimum fällt.</p>
+        <p class="why">Ohne Werte in der Artikeldeckung verhält sich Min./Max. beim eingebauten Motor wie Einzelbedarf — ein Auftrag je Bedarf. Die Gruppe allein genügt also nicht, die Werte sind Pflicht.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head"><h3>Zwei Pläne statt einem</h3><span class="chip chip-info">PLAN-STAT · PLAN-DYN</span></div>
+        <p>Der statische Plan ist das verbindliche Bild, auf das Einkauf und Fertigung schauen. Der dynamische Plan wird bei jeder Buchung mitgeführt und trägt die Nettobedarfsansicht. Heute zeigen beide Parameter auf denselben Plan <code>Produktpro</code> — damit überschreibt jeder Lauf die Grundlage der Entscheidung von gestern.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head"><h3>Planzahlenverrechnung: Buchungen — dynamische Periode</h3></div>
+        <p>Heute steht die Reduzierung auf <em>Kein</em>: Zu jedem Kundenauftrag plant das System die Planzahl zusätzlich ein, der Bedarf wird also doppelt gedeckt. <em>Buchungen — dynamische Periode</em> verrechnet die eingehenden Aufträge gegen die Planzahl der laufenden Periode und braucht dafür keinen Verrechnungsschlüssel — der Pflegeaufwand entfällt, die Periode ergibt sich aus den Planzahlenzeilen selbst.</p>
+        <p class="why">Verrechnungsschlüssel bleiben die Alternative, wenn später nach Prozentsätzen über die Monate verrechnet werden soll. Dann ist er in der Dispositionssteuerungsgruppe zu hinterlegen, nicht am Plan.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head"><h3>Haltbarkeitsdaten bleiben an</h3><span class="chip chip-ok">steht bereits auf Ja</span></div>
+        <p>Der Plan rechnet damit nach FEFO: Er verbraucht zuerst den Zugang, der am ehesten abläuft, und zählt Bestand, der vor dem Bedarfstermin verfällt, nicht als Deckung. Für Chargen, die innerhalb des Planungszeitraums ablaufen, erzeugt der Motor eigene Bedarfszeilen vom Typ <em>Abgelaufene Charge</em>.</p>
+        <p class="why">Der Schalter hängt am Konfigurationsschlüssel: <code>ReqPlanData_Sched.pdsUseShelfLife()</code> liefert <code>#PdsShelfEnabled &amp;&amp; reqPlanSched.PdsUseShelfLife</code>, und das Makro prüft den Schlüssel <code>PdsShelf</code> („Haltbarkeitsdatum (ab Datum)“, unter <code>PDS</code>). Ausgewertet wird der Rückgabewert in <code>ReqCalc</code>, <code>ReqCalcCoverageEngine</code> und <code>ReqTransPOCreate</code> — also mitten im eingebauten Motor.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head"><h3>Mengenmodifikatoren sind Reaktorgrößen</h3></div>
+        <p>Das ist der Kern für Klebstoffe: Mehrfachmenge, Mindest- und Höchstmenge in den Standardauftragseinstellungen übersetzen Bedarf in Ansätze, die ein Reaktor oder Mischer fahren kann. Die Chargengröße der Formel tut das nicht — sie legt nur das Mengenverhältnis fest, und die Formelzeilen sind skalierbar, ein Auftrag über 500 kg halbiert jede Position.</p>
+      </article>
+
+      <article class="item item-open">
+        <div class="item-head"><h3>Begrenzte Kapazität erst im zweiten Schritt</h3><span class="chip chip-open">bewusst später</span></div>
+        <p>Zuerst läuft die Planung mit Grobterminierung ohne Kapazitätsgrenze — das zeigt den Materialfluss, ohne dass Termine an der Reaktorbelegung hängen. Bei 100 Gebinden in der Woche ist das unkritisch, weil der Engpass <code>REAK-01</code> rechnerisch bei 25 % einer Schicht liegt; die Grenze würde praktisch nie greifen. <code>REAK-01</code> ist bereits als Engpassressource markiert; der passende zweite Schritt ist deshalb <em>Begrenzte Kapazität für Engpassressourcen</em> mit einem kurzen Kapazitätsplanungszeitraum, nicht die volle endliche Kapazität über alle vier Maschinen.</p>
+        <p class="why">Rüst- und Reinigungszeit zwischen zwei Ansätzen steht an der Ressource und geht damit in jede Arbeitsplanposition ein. Sie wird in der Kapazitätsrechnung sichtbar, sobald die Grenze aktiv ist — vorher nicht. Die Feldwerte dazu stehen unten in <a href="#stufe2">Stufe zwei</a>.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dispositionssteuerungsgruppen — die Feldwerte</h2>
+    <p class="prose">Drei Gruppen reichen für zehn Artikel. <code>Gruppe</code> bleibt bestehen und wird auf <em>Manuell</em> gesetzt: Als allgemeine Gruppe in den Parametern greift sie für jeden Artikel, dem die Zuordnung fehlt — und ein neuer Artikel soll nicht unbemerkt mitgeplant werden.</p>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Gruppe</th><th>Bezeichnung</th><th>Verfahren</th>
+            <th class="num">Sammel&shy;bedarf</th><th class="num">Planungs&shy;zeitraum</th><th class="num">Stücklisten&shy;auflösung</th>
+            <th class="num">Kapazität</th><th class="num">Aktivität</th><th class="num">Verzögerung</th>
+            <th class="num">Sofort&shy;anlage</th><th class="num">Sperre</th><th class="num">Neg.</th><th class="num">Pos.</th><th class="num">Marge</th><th>Kalender</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="klasse">FERT</span></th><td>Fertigware Klebstoff</td><td>Periode</td>
+            <td class="num">7</td><td class="num">120</td><td class="num">120</td>
+            <td class="num">60</td><td class="num">30</td><td class="num">30</td>
+            <td class="num">7</td><td class="num">2</td><td class="num">2</td><td class="num">30</td><td class="num">1</td><td><code>KAL</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="klasse">ROH</span></th><td>Rohstoffe und Füllstoffe</td><td>Min./Max.</td>
+            <td class="num">—</td><td class="num">180</td><td class="num">180</td>
+            <td class="num">0</td><td class="num">30</td><td class="num">30</td>
+            <td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">60</td><td class="num">2</td><td><code>KAL</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="klasse">Gruppe</span></th><td>Keine Planung (Rückfall)</td><td>Manuell</td>
+            <td class="num">—</td><td class="num">0</td><td class="num">0</td>
+            <td class="num">0</td><td class="num">0</td><td class="num">0</td>
+            <td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Alle Zeiträume in Tagen. Die Spalten heißen in der deutschen Oberfläche Sammelbedarfsintervall, Planungszeitraum (Tage), Stücklistenauflösungszeitraum (Tage), Kapazitätsplanungszeitraum (Tage), Aktivitätsplanungszeitraum, Verzögerungszeitraum (Tage) berechnen, Automatischer Sofortanlagezeitraum (Tage), Nichtplanungszeitraum (Tage), Negative Tage, Positive Tage. <strong>Marge</strong> ist die Auftragsmarge — in der Oberfläche heißt das Feld mit vollem Satz „Sicherheitszuschlag für den Neuauftrag, der zur Durchlaufzeit eines Artikels addiert wird“ (Tabellenfeld <code>OrderMargin</code>, über OData <code>ReorderSafetyMarginDay</code>), am 24.10.2026 nachgetragen. Sie verlängert die Durchlaufzeit und zieht damit das Feld „Spätestens“ am Vorschlag nach vorn — der Puffer zwischen „die Planung schlägt vor“ und „die Bestellung ist draußen“.</p>
+    <p class="caption">Zwei Felder stehen nicht in der Tabelle und sind beim Anlegen am 06.10.2026 mitgesetzt worden. <strong>Zeitraum für Absatzplanung</strong> (<code>MASTERPLANTIMEFENCE</code>) auf 120 Tage bei <code>FERT</code>: Er begrenzt, wie weit Planzahlen überhaupt in den Plan eingehen — bliebe er auf Null, würde die Prognose stillschweigend ignoriert. Bei <code>ROH</code> steht er auf Null, dort gibt es keine Planzahlen. Dazu die <strong>Aktivitäts- und Verzögerungskennzeichen</strong>: Aktivitätsmeldung, Verzögerungen berechnen, Menge erhöhen und verringern, Vorziehen und Verschieben, abgeleitete Aktivitäten — alle auf Ja, genau wie in der vom System angelegten Gruppe <code>Gruppe</code>. Ohne sie wären der Aktivitäts- und der Verzögerungszeitraum tote Einstellungen. Bei <code>FERT</code> steht zusätzlich <em>Planungswert verringern um</em> auf <em>Aufträge</em>, damit nur Kundenaufträge die Planzahl verrechnen.</p>
+
+    <h3>Warum die Zeiträume so gestaffelt sind</h3>
+    <div class="fence">
+      <div class="fence-row">
+        <span class="fence-name">Nichtplanungszeitraum</span>
+        <span class="fence-track"><span class="fence-bar warn" style="width: 1.7%"></span></span>
+        <span class="fence-days">2</span>
+      </div>
+      <div class="fence-row">
+        <span class="fence-name">Automatischer Sofortanlagezeitraum</span>
+        <span class="fence-track"><span class="fence-bar warn" style="width: 5.8%"></span></span>
+        <span class="fence-days">7</span>
+      </div>
+      <div class="fence-row">
+        <span class="fence-name">Aktivitätsplanungszeitraum</span>
+        <span class="fence-track"><span class="fence-bar" style="width: 25%"></span></span>
+        <span class="fence-days">30</span>
+      </div>
+      <div class="fence-row">
+        <span class="fence-name">Verzögerungszeitraum berechnen</span>
+        <span class="fence-track"><span class="fence-bar" style="width: 25%"></span></span>
+        <span class="fence-days">30</span>
+      </div>
+      <div class="fence-row">
+        <span class="fence-name">Kapazitätsplanungszeitraum</span>
+        <span class="fence-track"><span class="fence-bar" style="width: 50%"></span></span>
+        <span class="fence-days">60</span>
+      </div>
+      <div class="fence-row">
+        <span class="fence-name">Planungszeitraum <span class="chip chip-info">FERT</span></span>
+        <span class="fence-track"><span class="fence-bar" style="width: 100%"></span></span>
+        <span class="fence-days">120</span>
+      </div>
+      <div class="fence-row">
+        <span class="fence-name">Planungszeitraum <span class="chip chip-info">ROH</span></span>
+        <span class="fence-track"><span class="fence-bar" style="width: 100%"></span></span>
+        <span class="fence-days">180</span>
+      </div>
+      <div class="fence-axis">
+        <div class="fence-ticks"><span>0</span><span>30</span><span>60</span><span>90</span><span>120 (FERT)</span></div>
+      </div>
+    </div>
+    <p class="caption">Die Skala der Balken endet beim Planungszeitraum der jeweiligen Gruppe — 120 Tage bei <code>FERT</code>, 180 bei <code>ROH</code>.</p>
+
+    <p class="prose">Die Staffelung folgt einer Kette: Der <strong>Stücklistenauflösungszeitraum der Fertigware</strong> bestimmt, wie weit der abgeleitete Bedarf überhaupt in die Rohstoffe getragen wird. Der <strong>Planungszeitraum der Rohstoffe</strong> muss diesen Horizont plus die längste Bestellzeit abdecken — 120 Tage Fertigware plus 21 Tage Beschleuniger ergeben 141, die 180 Tage sind der gerundete Puffer darüber.</p>
+    <p class="prose">Der <strong>Sofortanlagezeitraum</strong> von sieben Tagen wandelt Vorschläge in echte Chargenaufträge um, sobald sie in die kommende Woche rutschen — was die Fertigung ohnehin fest einplant, muss niemand von Hand bestätigen. Rohstoffe bleiben bei Null: Bestellungen beim Lieferanten entstehen nach Sichtung, nicht automatisch. Der <strong>Nichtplanungszeitraum</strong> von zwei Tagen schützt die bereits angelaufene Fertigung davor, dass ein Lauf ihre Termine verschiebt.</p>
+    <p class="prose"><strong>Positive Tage</strong> sagen, wie weit in der Zukunft ein Zugang noch als Deckung für heutigen Bedarf zählt — bei begrenzter Haltbarkeit die kritische Größe, weil ein zu großzügiger Wert Bestand einplant, der bis zum Bedarf verfallen ist. 30 Tage auf Fertigware und 60 auf Rohstoffe liegen weit unter den kürzesten 540 beziehungsweise 730 Tagen Haltbarkeit. Die alten 100 Tage aus der Mandantenanlage wären ebenfalls tragbar, aber ohne Begründung gewählt.</p>
+  </section>
+
+  <section>
+    <h2>Artikeldeckung und Mengenmodifikatoren</h2>
+    <p class="prose">Die Zahlen unten sind aus den Formeln gerechnet, Grundlage ist die Planzahl: <strong>100 Gebinde in der Woche</strong>. Ein Gebinde trägt 20 kg Harz und 10 kg Härter, die Woche also 2.000 kg Harz und 1.000 kg Härter — <strong>genau ein Ansatz auf <code>REAK-01</code> und genau einer auf <code>MISCH-01</code></strong>. Aus den beiden Formeln je 1.000 kg ergibt sich daraus der Rohstoffverbrauch; Quarzmehl und Kieselsäure summieren sich über beide Komponenten. Die Gegenprobe stimmt: 3.000 kg Rohstoff je Woche für 3.000 kg Erzeugnis, die Formeln rechnen mit 100 % Ausbeute.</p>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Rohstoff</th><th>Rechnung je Woche</th><th class="num">Woche</th><th class="num">Monat</th><th>Gebinde</th><th class="num">Mehrfach</th><th class="num">Minimum</th><th class="num">Maximum</th><th class="num">Bestellzeit</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><span class="klasse">CAI-ROH-001</span><br>Epoxidharz</th><td>2 × 600 kg</td><td class="num">1.200 kg</td><td class="num">5.200 kg</td><td>IBC 1.000 kg</td><td class="num">1.000</td><td class="num">3.200</td><td class="num">6.000</td><td class="num">14 T</td></tr>
+          <tr><th scope="row"><span class="klasse">CAI-ROH-002</span><br>Reaktivverdünner</th><td>2 × 50 kg</td><td class="num">100 kg</td><td class="num">433 kg</td><td>Fass 200 kg</td><td class="num">200</td><td class="num">300</td><td class="num">600</td><td class="num">14 T</td></tr>
+          <tr><th scope="row"><span class="klasse">CAI-ROH-003</span><br>Quarzmehl</th><td>2 × 300 + 1 × 270 kg</td><td class="num">870 kg</td><td class="num">3.770 kg</td><td>Palette 1.000 kg</td><td class="num">1.000</td><td class="num">1.200</td><td class="num">2.400</td><td class="num">7 T</td></tr>
+          <tr><th scope="row"><span class="klasse">CAI-ROH-004</span><br>Pyrogene Kieselsäure</th><td>2 × 30 + 1 × 30 kg</td><td class="num">90 kg</td><td class="num">390 kg</td><td>10 Säcke à 10 kg</td><td class="num">100</td><td class="num">200</td><td class="num">400</td><td class="num">10 T</td></tr>
+          <tr><th scope="row"><span class="klasse">CAI-ROH-005</span><br>Farbpaste grau</th><td>2 × 20 kg</td><td class="num">40 kg</td><td class="num">173 kg</td><td>Eimer 20 kg</td><td class="num">20</td><td class="num">160</td><td class="num">280</td><td class="num">21 T</td></tr>
+          <tr><th scope="row"><span class="klasse">CAI-ROH-006</span><br>Polyamidoamin-Härter</th><td>1 × 650 kg</td><td class="num">650 kg</td><td class="num">2.817 kg</td><td>IBC 1.000 kg</td><td class="num">1.000</td><td class="num">1.700</td><td class="num">3.000</td><td class="num">14 T</td></tr>
+          <tr><th scope="row"><span class="klasse">CAI-ROH-007</span><br>Beschleuniger</th><td>1 × 50 kg</td><td class="num">50 kg</td><td class="num">217 kg</td><td>Fass 200 kg</td><td class="num">200</td><td class="num">200</td><td class="num">400</td><td class="num">21 T</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Alle Zeilen im Lagerort <code>ROH</code>, Standort <code>PROD</code>, Gruppe <code>ROH</code>, Auftragsvorschlagstyp Bestellung. Monatswerte mit 4,33 Wochen gerechnet. Gebindegrößen und Bestellzeiten sind plausibel gewählt und beim ersten echten Lieferanten zu ersetzen.</p>
+
+    <p class="prose"><strong>Die Regel hinter Minimum und Maximum:</strong> Das Minimum deckt den Verbrauch während der Bestellzeit plus 30 % Zuschlag — beim Epoxidharz sind das bei 171 kg am Tag und 14 Tagen Bestellzeit 2.400 kg, mit Zuschlag gerundet 3.200 kg; beim Beschleuniger 150 kg über 21 Tage, mit Zuschlag gerundet 200 kg. Das Maximum legt noch einmal den Verbrauch einer Bestellzeit darauf, sodass eine Bestellung im Schnitt zwei Bestellzeiten überbrückt. Fällt eine Bestellzeit beim echten Lieferanten anders aus, ist das Minimum mitzurechnen — es ist der Wert, der eine Lieferverzögerung abfängt.</p>
+
+    <p class="prose">Bei voller Auffüllung liegen damit rund <strong>13 Tonnen Rohstoff</strong> im Lagerort <code>ROH</code>, davon 6 t Epoxidharz in sechs IBC. Das passt in ein Rohstofflager mit 33 Lagerplätzen, ohne dass die Maxima gegen den Platz gerechnet werden müssen. Haltbarkeit ist ebenfalls unkritisch: Der langsamste Artikel, die Farbpaste, dreht bei 280 kg Maximum rund alle sieben Wochen — bei 730 Tagen Haltbarkeit.</p>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Erzeugnis</th><th>Ressource</th><th class="num">Mehrfach</th><th class="num">Mindest&shy;menge</th><th class="num">Höchst&shy;menge</th><th class="num">Sicherheits&shy;bestand</th><th class="num">Produktions&shy;zeit</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><span class="klasse">CAI-FERT-001</span><br>Klebstoff 2K Harz</th><td><code>REAK-01</code> · 2.000 kg Chargenkapazität</td><td class="num">500 kg</td><td class="num">500 kg</td><td class="num">2.000 kg</td><td class="num">—</td><td class="num">2 T</td></tr>
+          <tr><th scope="row"><span class="klasse">CAI-FERT-002</span><br>Klebstoff 2K Härter</th><td><code>MISCH-01</code> · 1.000 kg Chargenkapazität</td><td class="num">500 kg</td><td class="num">500 kg</td><td class="num">1.000 kg</td><td class="num">—</td><td class="num">1 T</td></tr>
+          <tr><th scope="row"><span class="klasse">CAI-SET-001</span><br>2K-Gebinde</th><td>Abfüllung · Stückliste</td><td class="num">10 ea</td><td class="num">10 ea</td><td class="num">100 ea</td><td class="num">—</td><td class="num">1 T</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Alle drei in Gruppe <code>FERT</code>, Standardlagerort <code>FERT</code>, Auftragsvorschlagstyp Produktion. Höchstmenge ist jeweils die Chargenkapazität der Maschine, Mehrfachmenge der halbe Ansatz — die Formelzeilen sind skalierbar, 500 kg halbieren jede Position. <strong>Diese Werte hängen an der Maschine, nicht am Absatz</strong> und bleiben gleich, wie die Planzahl auch ausfällt. Bei 100 Gebinden in der Woche fällt die Wochenmenge genau auf die Höchstmenge: ein Abfüllauftrag je Woche, gebunden an genau ein Chargenpaar. Steigt der Absatz, entstehen zwei Aufträge statt eines größeren — gewollt, denn so bleibt jeder Auftrag auf sein Chargenpaar rückverfolgbar.</p>
+
+    <p class="prose"><strong>Der Sicherheitsbestand liegt bewusst nur auf der Rohstoffseite.</strong> Das ist die Mischform: Fertigware entsteht gegen Kundenauftrag und Planzahl, der Puffer gegen Lieferausfall und Streuung steht im Rohstofflager. Ein Fertigwarenpuffer würde bei jedem Lauf in Reaktorgröße aufgefüllt — ein halber Ansatz Nachschlag über den Bedarf hinaus — und bindet begrenzt haltbare Ware. Soll er später doch kommen, ist es ein Feld: Minimum in der Artikeldeckung des Erzeugnisses.</p>
+
+    <p class="prose">Das Mengenverhältnis 2:1 ist dabei die stille Falle der Reaktorplanung: Harzbedarf ist immer doppelter Härterbedarf, aber <code>REAK-01</code> fährt 2.000 kg und <code>MISCH-01</code> nur 1.000 kg. Beide Maschinen laufen damit im Takt — ein Ansatz Harz zu einem Ansatz Härter. Wird später der kleinere <code>REAK-02</code> für Harz eingeplant, kippt dieses Verhältnis und die Mengenmodifikatoren sind nachzuziehen.</p>
+  </section>
+
+  <section>
+    <h2>Was 100 Gebinde je Woche für die Reaktoren bedeuten</h2>
+    <p class="prose">Die Planzahl ist nur dann ein Plan, wenn die Maschinen sie fahren können. Der Kalender <code>KAL</code> läuft einschichtig, montags bis freitags von 8 bis 16 Uhr — <strong>40 Stunden je Ressource und Woche</strong>. Dagegen die Arbeitsplanzeiten, wie sie im Mandanten stehen:</p>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Erzeugnis</th><th>Ressource</th><th>Ansätze je Woche</th><th class="num">Rüsten</th><th class="num">Laufzeit</th><th class="num">Je Ansatz</th><th class="num">Stunden/Woche</th><th class="num">Auslastung</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Harz · 2.000 kg</th><td><code>REAK-01</code></td><td>1 × 2.000 kg</td>
+            <td class="num">2,0 h</td><td class="num">8,0 h</td><td class="num">10,0 h</td><td class="num">10 h</td><td class="num">25 %</td>
+          </tr>
+          <tr>
+            <th scope="row">Härter · 1.000 kg</th><td><code>MISCH-01</code></td><td>1 × 1.000 kg</td>
+            <td class="num">1,0 h</td><td class="num">2,5 h</td><td class="num">3,5 h</td><td class="num">3,5 h</td><td class="num">9 %</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Laufzeit aus <code>ROUTEOPR</code>: Harz 1,0 h Ansetzen und 3,0 h Dispergieren je 1.000 kg, Härter 0,5 h Ansetzen und 2,0 h Mischen je 1.000 kg. Rüstzeit ist die Reaktorreinigung zwischen zwei Ansätzen. Die Abfüllung des Gebindes hat keinen Arbeitsplan und damit keine Kapazität im System.</p>
+
+        <p class="prose">Die Stundenwerte oben gelten bei <strong>voller Effizienz</strong>, und genau so steht der Mandant: <code>EFFECTIVITYPCT</code> und <code>OPERATIONSCHEDPCT</code> stehen bei allen vier Maschinen auf 100, und jede Zeile des Kalenders <code>KAL</code> ebenfalls. Pflegbar wäre die Effizienz an drei Stellen, die sich <em>multiplizieren</em> — <code>WorkCalendarDateLine.capacity()</code> gibt <code>(this.Effectivity * _wrkCtrEffectivity / 100)</code> zurück:</p>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Stelle</th><th>Feld</th><th>Granularität</th><th>Pflegeort</th><th>Wirkt auf</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Schichtmodell</th><td><code>WorkTimeLine.Effectivity</code></td><td>je Wochentag und Intervall</td><td><code>mi=WorkTimeTable</code></td><td>alle Ressourcen am Kalender, ab dem nächsten Generieren</td></tr>
+          <tr><th scope="row">Arbeitszeiten</th><td><code>WorkCalendarDateLine.Effectivity</code></td><td>je konkretem Datum</td><td><code>mi=WorkCalendarTable</code></td><td>alle Ressourcen am Kalender, nur dieser Tag</td></tr>
+          <tr><th scope="row">Ressource</th><td><code>WrkCtrTable.EffectivityPct</code> · „Effizienzgrad“</td><td>je Maschine, zeitunabhängig</td><td><code>mi=WrkCtrTable</code></td><td>diese Maschine, immer</td></tr>
+          <tr><th scope="row">Ressourcengruppe</th><td>—</td><td>—</td><td><code>mi=WrkCtrResourceGroup</code></td><td><strong>nichts</strong> — das Feld ist im Gruppenformular gesperrt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Eine Gruppe ist technisch selbst ein <code>WrkCtrTable</code>-Satz — bei CAI1 <code>RG1</code>, Typ 5 — und trägt <code>EffectivityPct</code> daher in den Daten; das Formular <code>WrkCtrResourceGroup</code> zeigt es aber mit <code>&lt;Enabled&gt;No&lt;/Enabled&gt;</code>. Einen eigenen Effizienzgrad der Gruppe gibt es nicht. Nicht zu verwechseln ist der <em>Grobterminierungsprozentsatz</em> (<code>OperationSchedPct</code>): Er wird nur in der Grobterminierung angewandt (<code>roughScheduling ? OperationSchedPct / 100 : 1</code>) — also gerade in dem Verfahren, mit dem CAI1 plant. Zwei Hebel für dieselbe Reserve, von denen nur einer benutzt gehört.</p>
+
+    <p class="prose"><strong>Kapazität ist bei dieser Menge kein Thema</strong> — der Engpass <code>REAK-01</code> liegt bei einem Viertel der Schicht, der Mischer bei einem Zehntel. Der Absatz könnte sich verdreifachen, bevor die Reaktorzeit knapp wird. Drei Dinge folgen trotzdem daraus:</p>
+
+    <div class="items">
+      <article class="item">
+        <div class="item-head"><h3>Ein Harzansatz passt nicht in einen Arbeitstag</h3><span class="chip chip-info">Produktionszeit 2 Tage</span></div>
+        <p>Zehn Stunden auf einem Achtstundenkalender heißt: Der Ansatz läuft über zwei Arbeitstage — zwei Stunden Rüsten, zwei Stunden Ansetzen, sechs Stunden Dispergieren. Die Produktionszeit in den Standardauftragseinstellungen muss das abdecken, also 2 Tage für das Harz; mit 1 Tag terminiert die Planung Zugänge, die es am Zugangstag nicht gibt. Der Härter bleibt mit 3,5 Stunden bei 1 Tag.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head"><h3>Reinigung ist ein Fünftel der Reaktorzeit</h3><span class="chip chip-info">2 von 10 Stunden</span></div>
+        <p>Und ihr Anteil wächst, wenn die Ansätze kleiner werden: Die Wochenmenge in zwei 1.000-kg-Ansätzen gefahren kostet zwei Rüstvorgänge und damit 12 statt 10 Stunden — ein Fünftel mehr Reaktorzeit für dieselbe Menge. Genau deshalb stehen Höchstmenge 2.000 kg und Mehrfachmenge 500 kg so: Der Motor soll den vollen Ansatz vorschlagen und den Rest als halben, nicht vier Viertel daraus machen.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head"><h3>Die Wochenscheibe ist Teil der Festlegung</h3><span class="chip chip-info">4 Zeilen im Monat</span></div>
+        <p>Die Planzahl wird wöchentlich erfasst, nicht monatlich — und das passt, weil eine Planzahlenzeile ein Bedarf an <em>einem</em> Tag ist. 100 Gebinde je Woche ergeben je Woche ein Chargenpaar. Dieselbe Menge als Monatszeile wären rund 430 Gebinde an einem Termin, also vier bis fünf Ansätze mit identischem Datum und über 40 Reaktorstunden an einem Achtstundentag — von der Grobterminierung ohne Kapazitätsgrenze anstandslos bestätigt.</p>
+        <p class="why">Das Sammelbedarfsintervall von sieben Tagen greift damit sauber ineinander: eine Planzahlenzeile, eine Periode, ein Ansatz je Maschine.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Die zwei Pläne und die Parameter</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Feld</th><th><span class="klasse">PLAN-STAT</span></th><th><span class="klasse">PLAN-DYN</span></th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Bezeichnung</th><td>Produktionsplan statisch</td><td>Produktionsplan dynamisch</td></tr>
+          <tr><th scope="row">Planungsmethode</th><td>Grobterminierung</td><td>Grobterminierung</td></tr>
+          <tr><th scope="row">Planzahlenmodell</th><td><code>CAI01</code></td><td><code>CAI01</code></td></tr>
+          <tr><th scope="row">Methode zur Reduzierung des Planungsbedarfs</th><td>Buchungen — dynamische Periode</td><td>Buchungen — dynamische Periode</td></tr>
+          <tr><th scope="row">Haltbarkeitsdaten verwenden</th><td>Ja</td><td>Ja</td></tr>
+          <tr><th scope="row">Verfügbaren Lagerbestand einbeziehen</th><td>Ja</td><td>Ja</td></tr>
+          <tr><th scope="row">Lagerbuchungen einbeziehen</th><td>Ja</td><td>Ja</td></tr>
+          <tr><th scope="row">Verkaufsangebote einbeziehen</th><td>Nein</td><td>Nein</td></tr>
+          <tr><th scope="row">Begrenzte Kapazität</th><td>Nein — Schritt zwei</td><td>Nein</td></tr>
+          <tr><th scope="row">Die berechnete Verzögerung zum Bedarfsdatum hinzufügen</th><td>Nein — Schritt zwei, dann Einkauf und Produktion gemeinsam</td><td>Nein</td></tr>
+          <tr><th scope="row">Zeitgrenzen am Plan</th><td>leer — die Gruppen gelten</td><td>leer</td></tr>
+          <tr><th scope="row">Auftragsmarge am Plan</th><td>0 — sie würde zur Gruppenmarge <em>addiert</em></td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Zeitgrenzen gibt es doppelt: an der Dispositionssteuerungsgruppe und am Plan, wo jede ein eigenes Kennzeichen <em>Fester …zeitraum</em> hat. Bleibt das Kennzeichen aus, gilt der Wert der Gruppe — und nur so bleibt die Staffelung aus dem Abschnitt oben wirksam. Bei den <em>Margen</em> ist es anders: Dort gibt es kein Kennzeichen, Plan und Gruppe werden addiert (<code>ReqPlanData_Sched.marginOrder()</code> liefert <code>reqPlanSched.OrderingMargin + super()</code>).</p>
+
+    <div class="items">
+      <article class="item item-open">
+        <div class="item-head"><h3>Stand am 24.10.2026: ein Plan statt zwei</h3><span class="chip chip-open">abweichend vom Bauplan</span></div>
+        <p>Gelaufen wird weiter mit <code>Produktpro</code>; statischer und dynamischer Plan in den Parametern zeigen beide darauf. Die Trennung in <code>PLAN-STAT</code> und <code>PLAN-DYN</code> ist damit noch offen — solange überschreibt jeder Lauf die Grundlage der Entscheidung von gestern.</p>
+        <p>Umgesetzt ist dagegen die <strong>Planzahlenverrechnung</strong>: <em>Buchungen — dynamische Periode</em> steht am Plan (<code>FORECASTREDUCETYPE = 3</code>). Ebenso Grobterminierung, Haltbarkeitsdaten verwenden, Lagerbestand und Lagerbuchungen einbezogen, begrenzte Kapazität aus, Verzögerungshaken aus — alles wie in der Feldtabelle.</p>
+        <p class="why">Zwei Abweichungen bleiben: Der <strong>Planungszeitraum ist am Plan auf 30 Tage fest gesetzt</strong> (<code>TIMEFENCECOV = 30</code>, Kennzeichen an) und übersteuert damit die 120 beziehungsweise 180 Tage der Gruppen — für Testläufe praktisch, als Dauerzustand setzt es die Staffelung aus. Und der <em>Kalender des heutigen Tages</em> in den Parametern ist noch leer.</p>
+      </article>
+    </div>
+
+    <h3>Die berechnete Verzögerung bleibt zunächst eine Meldung</h3>
+    <p class="prose">Auf dem Register <em>Berechnete Verzögerungen</em> steht je Auftragsart ein Kontrollkästchen <em>Die berechnete Verzögerung zum Bedarfsdatum hinzufügen</em>. Aus heißt: Die Planung rechnet das früheste machbare Datum, meldet die Verzögerungstage am Bestellvorschlag und lässt das Bedarfsdatum auf dem Wunschtermin stehen. Ein heißt: Das Verzögerungsdatum <em>wird</em> das Bedarfsdatum — belegt durch den Telemetrienamen im X++, <code>ParmMustUseDelayDateAsRequirementDateForPlannedProductionOrders</code>. Für die Produktion ruft <code>ReqCalc</code> die Erkennung verzögerter Aufträge sogar nur auf, wenn <code>doFuturesCalc() &amp;&amp; futuresSched()</code> beide wahr sind.</p>
+    <p class="prose">In CAI1 bleiben alle vier Haken zunächst aus. Der Akzeptanztest prüft Mengen, und die Anlaufsituation erzeugt ohnehin unvermeidbare Verzögerungen — der Rohstoffbestand liegt unter dem Minimum, der erste Bedarf steht am 12.10., Epoxidharz braucht 14 Tage. Diese Verzögerungen lösen sich binnen zwei bis drei Wochen auf; sie in Bedarfstermine zu gießen hilft niemandem. <strong>Eingeschaltet werden sie mit Schritt zwei, zusammen mit der Engpasskapazität</strong> — dort gehören sie zwingend dazu, sonst zeigt ein kapazitätsbeschränkter Plan weiter Termine, die die Maschine nicht halten kann. Dann aber Einkauf und Produktion gemeinsam: Nur Einkauf an heißt, die Bestellung rückt nach hinten und der Chargenauftrag steht auf Material, das noch nicht da ist.</p>
+    <p class="caption">Zwei Fallen. Die Kästchen sitzen auf unterschiedlich benannten Feldern — Einkauf auf <code>FuturesUpdReqDatePurch</code>, Produktion auf <code>FuturesSched</code>; ein <code>FuturesUpdReqDateProd</code> gibt es nicht, und die Feldbeschriftung von <code>FuturesSched</code> lautet außerhalb des Formulars „Planung der Aktualisierung“. Und die Verzögerung wandert je Lauf nur <em>eine</em> Stufe nach oben: Bei Gebinde → Harz → Rohstoff bekommt der Gebindeauftrag sie erst, wenn der Chargenauftrag dazwischen genehmigt ist oder ein zweiter Lauf folgt.</p>
+
+    <p class="prose">In den Parametern für Produktprogrammplanung: <strong>Aktueller statischer Produktprogrammplan</strong> = <code>PLAN-STAT</code>, <strong>Aktueller dynamischer Produktprogrammplan</strong> = <code>PLAN-DYN</code>, <strong>Allgemeine Dispositionssteuerungsgruppe</strong> = <code>Gruppe</code> (jetzt Manuell), <strong>Kalender des heutigen Tages</strong> = <code>KAL</code>. Der alte Plan <code>Produktpro</code> wird über <em>Plan löschen</em> geräumt, sobald die neuen Pläne gerechnet haben — sein Schlüssel ist Teil des Primärschlüssels und damit nicht umbenennbar.</p>
+  </section>
+
+  <section>
+    <h2>Was über die Schnittstelle geht</h2>
+    <p class="prose">Anders als beim WMS-Ausbau trägt OData hier den größeren Teil. Nur Pläne, Parameter und das Umwandeln von Vorschlägen bleiben Oberflächenarbeit.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Objekt</th><th>Entität</th><th>Weg</th><th>Seite</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Dispositionssteuerungsgruppen</th><td><code>MasterPlanningProductCoverageGroups</code></td><td><span class="chip chip-ok">OData schreibbar</span></td><td><code>mi=ReqGroup</code></td></tr>
+          <tr><th scope="row">Gruppe am Artikel</th><td><code>ReleasedProductsV2.ProductCoverageGroupId</code></td><td><span class="chip chip-ok">OData schreibbar</span></td><td><code>mi=EcoResProductDetailsExtended</code></td></tr>
+          <tr><th scope="row">Artikeldeckung</th><td><code>ItemCoverageSettingsV2</code></td><td><span class="chip chip-ok">OData schreibbar</span></td><td><code>mi=ReqItemTable</code></td></tr>
+          <tr><th scope="row">Standardauftragseinstellungen</th><td><code>ProductSpecificOrderSettingsV3</code> je Standort, <code>ProductDefaultOrderSettings</code> ohne Standort</td><td><span class="chip chip-ok">OData schreibbar</span></td><td><code>mi=InventItemOrderSetup</code></td></tr>
+          <tr><th scope="row">Planzahlen</th><td><code>DemandForecastEntries</code></td><td><span class="chip chip-ok">OData schreibbar</span></td><td><code>mi=ForecastSales</code></td></tr>
+          <tr><th scope="row">Bestellvorschläge</th><td><code>PlannedOrders</code></td><td><span class="chip chip-info">OData nur lesend</span></td><td><code>mi=ReqPO</code></td></tr>
+          <tr><th scope="row">Produktprogrammpläne</th><td><code>ReqMasterPlanEntity</code></td><td><span class="chip chip-open">nur DMF und Oberfläche</span></td><td><code>mi=ReqPlanSched</code></td></tr>
+          <tr><th scope="row">Planungsparameter</th><td><code>ReqMasterPlanningParametersEntity</code></td><td><span class="chip chip-open">nur DMF und Oberfläche</span></td><td><code>mi=ReqParameters</code></td></tr>
+          <tr><th scope="row">Lauf starten</th><td>—</td><td><span class="chip chip-open">nur Oberfläche</span></td><td><code>mi=ReqCalcScheduleItem</code></td></tr>
+          <tr><th scope="row">Sicherheitsbestand pflegen</th><td>—</td><td><span class="chip chip-open">nur Oberflächen-Erfassung</span></td><td><code>mi=ReqItemJournalName</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Der Schlüssel von <code>ItemCoverageSettingsV2</code> hat dreizehn Teile — Mandant, Artikel und elf Lagerdimensionen. Anlegen über POST ist unkritisch; für Änderungen und Löschen ist mit demselben Problem zu rechnen wie bei den Bewegungsjournalzeilen, wo die aus dem Schlüssel gebaute URL von IIS abgewiesen wird. Die Zeile also gleich richtig anlegen.</p>
+  </section>
+
+  <section>
+    <h2>Der Weg in sieben Schritten</h2>
+    <p class="prose">Die Reihenfolge ist nicht beliebig: Gruppen vor der Zuordnung, Mengen und Zeiten vor dem ersten sinnvollen Lauf, Pläne vor den Parametern.</p>
+
+    <div class="proof">
+      <h3>Stand am 24.10.2026</h3>
+      <p>Die Schritte 1 bis 4 und 6 sind über OData angelegt und jeweils aus der Anwendungsdatenbank zurückgelesen; die Auftragsmargen sind am 24.10. nachgetragen. Der Plan ist eingerichtet und mehrfach gerechnet — offen bleiben die Trennung in zwei Pläne und der Kalender des heutigen Tages.</p>
+      <dl class="proof-rows">
+        <div><dt>Gruppen</dt><dd>FERT · ROH · Gruppe → Manuell</dd></div>
+        <div><dt>Artikel zugeordnet</dt><dd>10 von 10</dd></div>
+        <div><dt>Auftragseinstellungen</dt><dd>7 Einkauf · 3 Produktion</dd></div>
+        <div><dt>Deckungszeilen</dt><dd>7 · PROD/ROH</dd></div>
+        <div><dt>Planzahlen</dt><dd>17 Wochen · 1.700 ea</dd></div>
+        <div><dt>Auftragsmargen</dt><dd>ROH 2 T · FERT 1 T</dd></div>
+        <div><dt>Letzter Lauf</dt><dd>24.10.2026 · 22 Vorschläge</dd></div>
+        <div><dt>Horizont</dt><dd>12.10.2026 – 01.02.2027</dd></div>
+      </dl>
+    </div>
+
+    <div class="traps">
+      <div class="trap">
+        <div class="trap-n">1</div>
+        <div class="trap-body">
+          <h3>Gruppen anlegen und <code>Gruppe</code> stilllegen <span class="chip chip-ok">erledigt</span></h3>
+          <p>Drei Zeilen in <code>MasterPlanningProductCoverageGroups</code> nach der Tabelle oben. <code>Gruppe</code> auf <em>Manuell</em> setzen und ihre Zeiträume auf Null — danach plant nichts mehr unbemerkt mit.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">2</div>
+        <div class="trap-body">
+          <h3>Artikel zuordnen <span class="chip chip-ok">erledigt</span></h3>
+          <p>Sieben Rohstoffe auf <code>ROH</code>, <code>CAI-FERT-001</code>, <code>CAI-FERT-002</code> und <code>CAI-SET-001</code> auf <code>FERT</code>. Ein PATCH je Artikel auf <code>ReleasedProductsV2</code>, danach zurücklesen.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">3</div>
+        <div class="trap-body">
+          <h3>Standardauftragseinstellungen füllen <span class="chip chip-ok">erledigt</span></h3>
+          <p>Durchlaufzeiten, Mindest-, Höchst- und Mehrfachmengen je Artikel, dazu Standort <code>PROD</code> und Standardlagerort — <code>ROH</code> für Rohstoffe, <code>FERT</code> für Erzeugnisse. Ohne Standardlagerort erben die Vorschläge die Dimension allein aus dem Bedarf, was bei prognosegetriebener Fertigware ins Leere läuft.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">4</div>
+        <div class="trap-body">
+          <h3>Artikeldeckung je Lagerort anlegen <span class="chip chip-ok">erledigt</span></h3>
+          <p>Sieben Zeilen in <code>ItemCoverageSettingsV2</code> — eine je Rohstoff, jede mit <code>CoverageSiteId</code> = <code>PROD</code> und <code>CoverageWarehouseId</code> = <code>ROH</code>. Standort und Lagerort sind in der Dimensionsgruppe <code>WMS</code> als deckungsrelevant markiert, ein Satz ohne Lagerort greift nicht. Je Zeile Minimum, Maximum und <em>Mindestbestand auffüllen = Heutiges Datum + Beschaffungszeit</em>. Für die drei Erzeugnisse genügt die Gruppenzuordnung, sie brauchen keine eigene Deckungszeile.</p>
+          <p class="why">Beim Öffnen der Seite irritiert ein Feld: Das <em>Dispositionsverfahren</em> der Deckungszeile zeigt <em>Periode</em>, nicht Min./Max. Das ist der Vorbelegungswert des Felds und wirkungslos, solange <em>Bestimmte Einstellungen aktivieren</em> auf Nein steht — dann gilt das Verfahren der Gruppe. Nicht „korrigieren“: Ein Umstellen würde das Feld scharf schalten und die Gruppe überschreiben.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">5</div>
+        <div class="trap-body">
+          <h3>Pläne anlegen und Parameter zuweisen <span class="chip chip-info">teilweise</span></h3>
+          <p>Oberflächenarbeit: <code>PLAN-STAT</code> und <code>PLAN-DYN</code> nach der Feldtabelle, dann in den Parametern als statischer und dynamischer Plan hinterlegen, Kalender des heutigen Tages auf <code>KAL</code>. <code>Produktpro</code> erst danach löschen.</p>
+          <p class="why">Stand 24.10.2026: Die Planeinstellungen sitzen auf <code>Produktpro</code> — Planzahlenverrechnung, Haltbarkeitsdaten, Grobterminierung stimmen. Offen bleiben die Trennung in zwei Pläne und der Kalender des heutigen Tages; zusätzlich läuft der Plan mit festem 30-Tage-Horizont.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">6</div>
+        <div class="trap-body">
+          <h3>Planzahlen in Wochenscheiben erfassen <span class="chip chip-ok">erledigt</span></h3>
+          <p>Die eine Zeile über zwei Gebinde ersetzen: <strong>100 Gebinde <code>CAI-SET-001</code> je Woche</strong>, Modell <code>CAI01</code>, Standort <code>PROD</code>, Lagerort <code>FERT</code> — über vier Monate sind das rund 17 Zeilen. Wöchentlich, nicht monatlich gebündelt: Eine Monatszeile setzte vier bis fünf Ansätze auf denselben Tag. Ändert sich die Planzahl, ändern sich Minimum und Maximum der Rohstoffe mit.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">7</div>
+        <div class="trap-body">
+          <h3>Lauf und Probe <span class="chip chip-ok">gelaufen</span></h3>
+          <p><code>PLAN-STAT</code> mit <em>Neu erzeugen</em> rechnen, danach die Bestellvorschläge gegen die Erwartung unten prüfen. Erst wenn die Mengen stimmen, lohnt der zweite Schritt mit begrenzter Kapazität am Engpass.</p>
+          <p class="why">Mehrfach gelaufen, zuletzt am 24.10.2026 mit <em>Neu erzeugen</em> auf <code>Produktpro</code>: 10 Artikel, 22 Vorschläge — 4 Produktionsaufträge für das Gebinde, 8 Chargenaufträge, 10 Bestellungen. Die Auswertung steht im Akzeptanztest unten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Akzeptanztest</h2>
+    <div class="proof">
+      <h3>Was der erste vollständige Lauf zeigen muss</h3>
+      <p>Geprüft wird an der <strong>ersten Planzahlenwoche: 100 Gebinde</strong>. Bestand wie am 06.10.2026 — 60 kg <code>CAI-FERT-001</code> in <code>FERT</code> und 1.900 kg Rohstoffe in <code>ROH</code> (600 kg Epoxidharz, 500 kg Quarzmehl, je 200 kg Reaktivverdünner, Kieselsäure und Härter, je 100 kg Farbpaste und Beschleuniger). Erwartet wird je Maschine genau ein Ansatz:</p>
+      <dl class="proof-rows">
+        <div><dt>Gebinde</dt><dd>100 ea · 1 Auftrag</dd></div>
+        <div><dt>Harz</dt><dd>1.940 kg → 2.000 kg · 1 Ansatz</dd></div>
+        <div><dt>Härter</dt><dd>1.000 kg · 1 Ansatz</dd></div>
+        <div><dt>Epoxidharz</dt><dd>Auffüllung aufs Maximum 6.000 kg</dd></div>
+        <div><dt>Bedarfsdatum Harz</dt><dd>Laufdatum + 2 Arbeitstage</dd></div>
+        <div><dt>Sofortanlage</dt><dd>Vorschläge der ersten 7 Tage sind Aufträge</dd></div>
+      </dl>
+      <p><strong>Drei Prüfsteine.</strong> Erstens das Harz: 2.000 kg Bedarf minus 60 kg Bestand sind 1.940 kg Nettobedarf. Der Motor muss daraus 2.000 kg machen, denn die Mehrfachmenge ist 500 — und damit genau einen vollen Ansatz, weil die Höchstmenge ebenfalls bei 2.000 kg liegt. Steht dort 1.940 kg, greift kein Modifikator; stehen zwei Vorschläge, ist die Höchstmenge zu klein geraten.</p>
+      <p>Zweitens das Epoxidharz, der Test auf Min./Max.: Die Woche verbraucht 1.200 kg, der Bestand von 600 kg liegt ohnehin weit unter dem Minimum von 3.200. Aufgefüllt werden muss <em>auf das Maximum</em> von 6.000 kg, zuzüglich des Rückstands bis zum Eintreffen — die erste Bestellung liegt deshalb über 6.000 kg und ist ein Anlaufeffekt, danach pendelt sich der Takt bei rund 5.200 kg im Monat ein. Auf die exakte Zahl kommt es nicht an, sondern auf das Verhalten: Deckt der Vorschlag nur die fehlenden 600 kg der ersten Woche, verhält sich die Gruppe wie Einzelbedarf und die Artikeldeckung ist nicht angekommen (Stolperstein 2).</p>
+      <p>Drittens die Termine: Der Harzvorschlag muss zwei Arbeitstage nach dem Laufdatum liegen, nicht einen und nicht null — die zehn Stunden eines Ansatzes passen nicht in eine Achtstundenschicht.</p>
+    </div>
+
+    <h3>Ergebnis des Laufs vom 24.10.2026</h3>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Prüfstein</th><th>Erwartet</th><th>Tatsächlich</th><th>Befund</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Gebinde</th><td>1 Auftrag je Woche, 100 ea</td><td>4 × 100 ea · 27.10., 02.11., 09.11., 16.11.</td><td><span class="chip chip-ok">trifft</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Harz: Aufrundung</th><td>Nettobedarf 1.940 → 2.000 kg</td><td>2.000 · 1.940 · 2.000 · 2.000 kg, Summe 7.940 kg</td><td><span class="chip chip-ok">trifft</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Härter</th><td>1.000 kg je Ansatz</td><td>4 × 1.000 kg</td><td><span class="chip chip-ok">trifft</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Epoxidharz: Min./Max.</th><td>Auffüllung über das Maximum, Vielfaches von 1.000</td><td>7.000 kg, danach 3.000 kg</td><td><span class="chip chip-ok">trifft</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Termine</th><td>Bedarfsdatum ≠ Laufdatum</td><td>„Spätestens“ liegt um die Durchlaufzeit vor dem Bedarf — Epoxidharz 09.11. → 26.10. (14 Kalendertage)</td><td><span class="chip chip-ok">trifft</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Horizont</th><td>17 Wochen bis Anfang Februar</td><td>4 Wochen bis 16.11.</td><td><span class="chip chip-open">abweichend</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Die Mengenseite stimmt vollständig. Das 1.940er-Los ist kein Fehler, sondern der Ausgleich: Das erste Los rundet auf 2.000 kg auf und deckt damit 60 kg über Bedarf, die im zweiten Los abgezogen werden — die Summe trifft den Nettobedarf aus vier Wochen minus Lagerbestand exakt. Die einzige Abweichung ist der Horizont, und sie ist gewollt: Der Plan läuft mit festem 30-Tage-Planungszeitraum. Der Lauf fand vor dem Nachtragen der Auftragsmargen statt; mit ihnen rücken die „Spätestens“-Termine um 2 beziehungsweise 1 Tag nach vorn.</p>
+  </section>
+
+  <section id="stufe2">
+    <h2>Stufe zwei: begrenzte Kapazität</h2>
+    <p class="prose">Stufe eins plant Material, nicht Zeit: Die Grobterminierung bestätigt jeden Termin, weil jede Maschine als beliebig belastbar gilt. Stufe zwei macht aus den Terminen Zusagen — bewusst nicht als Vollausbau über alle vier Maschinen, sondern als <strong>Engpassvariante</strong> für <code>REAK-01</code> in einem kurzen Fenster.</p>
+
+    <h3>Die Wirkungskette</h3>
+    <p class="prose">Fünf Werte greifen ineinander, und vier davon stehen heute so, dass nichts geschieht. <code>ReqTransPoMarkSched</code> übergibt der Terminierung: <code>parmSchedule.capacityLimited(_reqPlanData.covCapLimited())</code>, dazu <code>finiteCapFenceDate(todaysdate + timeFenceFiniteCap() − 1)</code> und <code>bottleneckCapFenceDate(todaysdate + timeFenceBottleneckCap() − 1)</code>. Geprüft wird dann in <code>WrkCtrScheduler_Req.limitedCapacityToDate</code> — <code>capacityLimited()</code> <em>und</em> <code>_wrkCtrTable.CapLimited</code> müssen beide zutreffen, und für eine Engpassressource wird das Fenster per <code>max()</code> auf den längeren Engpasszeitraum gedehnt.</p>
+
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Glied</th><th>Feld</th><th>Deutsche Bezeichnung</th><th>Pflegeort</th><th>Stand heute</th><th>Stufe zwei</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Hauptschalter</th><td><code>ReqPlanSched.CovCapLimited</code></td><td>Begrenzte Kapazität</td><td><code>mi=ReqPlanSched</code></td><td>Nein</td><td><strong>Ja</strong></td></tr>
+          <tr><th scope="row">Fenster allgemein</th><td><code>ReqPlanSched.TimeFenceFiniteCap</code></td><td>Planungszeitraum für begrenzte Kapazität</td><td><code>mi=ReqPlanSched</code></td><td>0</td><td>0 — bleibt bewusst</td></tr>
+          <tr><th scope="row">Engpassvariante</th><td><code>ReqPlanSched.BottleneckScheduling</code></td><td>Begrenzte Kapazität für Engpassressourcen</td><td><code>mi=ReqPlanSched</code></td><td>Nein</td><td><strong>Ja</strong></td></tr>
+          <tr><th scope="row">Fenster Engpass</th><td><code>ReqPlanSched.TimeFenceBottleneckCap</code></td><td>Kapazitätsplanungszeitraum für Engpassressourcen</td><td><code>mi=ReqPlanSched</code></td><td>0</td><td><strong>21 Tage</strong></td></tr>
+          <tr><th scope="row">Obergrenze</th><td><code>ReqGroup.CapacityTimeFence</code></td><td>Kapazitätsplanungszeitraum (Tage)</td><td><code>mi=ReqGroup</code></td><td>FERT 60 · ROH 0 · Gruppe 0</td><td>bleibt</td></tr>
+          <tr><th scope="row">Haken je Maschine</th><td><code>WrkCtrTable.CapLimited</code></td><td>Begrenzte Kapazität</td><td><code>mi=WrkCtrTable</code></td><td>Ja, alle vier</td><td>bleibt</td></tr>
+          <tr><th scope="row">Engpass markiert</th><td><code>WrkCtrTable.BottleneckResource</code></td><td>Engpassressource</td><td><code>mi=WrkCtrTable</code></td><td>Ja, nur <code>REAK-01</code></td><td>bleibt</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Ressourcenseitig ist damit alles vorbereitet, geplant wird gegen konkrete Maschinen: Die Arbeitsgänge fordern <code>REAK-01</code> vier Mal und <code>MISCH-01</code> zwei Mal an — <code>WRKCTRACTIVITYRESOURCEREQUIREMENT</code> kennt keine Gruppenanforderung, <code>RG1.CapLimited = 0</code> ist deshalb ohne Belang. <code>REAK-02</code> und <code>MISCH-02</code> kommen in keinem Arbeitsgang vor; begrenzte Kapazität kann Last also nicht verteilen, sondern nur Termine schieben.</p>
+
+    <h3>Warum die Engpassvariante und nicht der Vollausbau</h3>
+    <p class="prose">Die Engpassvariante <em>ersetzt</em> den Hauptschalter nicht, sie ergänzt ihn: <code>bottleneckCapFenceDate()</code> gibt nur dann ein Datum zurück, wenn <code>bottleneckScheduling() &amp;&amp; capacityLimited()</code> beide wahr sind. Begrenzte Kapazität muss also eingeschaltet sein. Steht daneben das allgemeine Fenster auf 0, liegt es bei <code>heute − 1</code> und greift für gewöhnliche Ressourcen praktisch nie — nur die als Engpass markierte Maschine wird über die 21 Tage wirklich endlich geplant. Das ist der gesuchte Zustand: <code>REAK-01</code> terminiert gegen seine Belegung, <code>MISCH-01</code> bleibt unbegrenzt, und die Laufzeit des Plans bleibt überschaubar.</p>
+
+    <div class="items">
+      <article class="item">
+        <div class="item-head"><h3>Die Last steht schon im System — auch ohne Begrenzung</h3><span class="chip chip-info">35 Reservierungen</span></div>
+        <p>Der Lauf vom 24.10.2026 hat in <code>WRKCTRCAPRES</code> 35 Kapazitätsreservierungen vom Typ <em>Bestellvorschlag</em> erzeugt, obwohl der Plan unbegrenzt rechnet: <code>REAK-01</code> 49,76 Stunden, <code>MISCH-01</code> 17,5 Stunden, verteilt über den 27.10. bis 20.11. Das Auslastungsbild gibt es also bereits — begrenzte Kapazität ändert nicht, <em>ob</em> die Last sichtbar ist, sondern nur, ob die Planung sie <em>respektiert</em>.</p>
+        <p class="why">Rund ein Drittel der verfügbaren Zeit. Bei dieser Auslastung würde Stufe zwei an keinem einzigen Termin etwas ändern — was sie zum idealen Probelauf macht: Weicht ein Termin ab, liegt es an der Zeitwirtschaft, nicht an der Last.</p>
+      </article>
+
+      <article class="item item-open">
+        <div class="item-head"><h3>Voraussetzung: die Zeitwirtschaft muss tragen</h3><span class="chip chip-open">vorher prüfen</span></div>
+        <p>Kalender, Schichtmodell, Effizienzgrad, Rüst- und Laufzeiten gehen unmittelbar in jeden Termin ein. Ohne Begrenzung ist ein Terminfehler harmlos, weil die Termine ohnehin optimistisch sind; mit Begrenzung entstehen aus falschen Zeiten <em>plausibel aussehende</em> falsche Termine — der gefährlichere Fehler. Deshalb gehört vor Stufe zwei ein Abgleich der Stundenwerte aus <code>ROUTEOPR</code> gegen die Wirklichkeit im Reaktor.</p>
+      </article>
+
+      <article class="item">
+        <div class="item-head"><h3>Wann man es bleiben lässt</h3></div>
+        <p>Begrenzte Kapazität ist keine Optimierung — der Terminierer sucht die erste freie Lücke, er legt keine Rüstvorgänge zusammen und bildet keine Rezepturreihenfolge. Sie lohnt nicht, solange die Auslastung weit unter 100 % liegt, wenn der Engpass gar nicht die Maschine ist, sondern Material oder Personal, und wenn Kapazität kurzfristig beschaffbar ist: Eine Zusatzschicht macht die eingeplante Verzögerung gegenstandslos, und die unbegrenzte Planung ist dann die ehrlichere Information. Für Einkaufsartikel ohne Arbeitsplan ist sie wirkungslos — der <code>Kapazitätsplanungszeitraum = 0</code> in der Gruppe <code>ROH</code> schaltet sie dort korrekt ab.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Stolpersteine</h2>
+    <div class="traps">
+      <div class="trap">
+        <div class="trap-n">1</div>
+        <div class="trap-body">
+          <h3>Die deutschen Begriffe führen in die Irre</h3>
+          <p>Die englische Doku und die deutsche Oberfläche treffen sich hier kaum. Wer nach „Deckungsgruppe“ sucht, findet nichts — die Seite heißt <em>Dispositionssteuerungsgruppen</em>. Und <em>Zeitraum für Absatzplanung</em> ist nicht der Horizont des Produktprogrammplans, sondern der Zeitraum, in dem Planzahlen gelten.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">2</div>
+        <div class="trap-body">
+          <h3>Min./Max. ohne Werte ist kein Min./Max.</h3>
+          <p>Der eingebaute Motor behandelt eine Min./Max.-Gruppe ohne Minimum und Maximum wie Einzelbedarf und legt je Bedarf einen Auftrag an. Die Gruppe sieht dann richtig aus, der Plan verhält sich falsch. Erst die Artikeldeckung macht das Verfahren wirksam — und sie muss je Standort und Lagerort stehen.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">3</div>
+        <div class="trap-body">
+          <h3>Dispositionsplanung je Dimension ist schon entschieden</h3>
+          <p>In der Lagerdimensionsgruppe <code>WMS</code> tragen Standort und Lagerort das Kennzeichen für die Dispositionsplanung, Lagerplatz, Bestandsstatus und Ladungsträger nicht. Jeder Lagerort wird also getrennt geplant: Bedarf in <code>FERT</code> erzeugt abgeleiteten Bedarf in <code>ROH</code>, und ein Bestand im falschen Lagerort deckt nichts.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">4</div>
+        <div class="trap-body">
+          <h3>Haltbarkeit in der Planung hängt am Konfigurationsschlüssel</h3>
+          <p><em>Haltbarkeitsdaten verwenden</em> steht am Plan auf Ja, wirkt aber nur, wenn der Konfigurationsschlüssel <code>PdsShelf</code> unter <code>PDS</code> aktiv ist — nachzulesen im X++ als <code>#PdsShelfEnabled &amp;&amp; reqPlanSched.PdsUseShelfLife</code>. Ist der Schlüssel aus, rechnet der Plan ohne Verfallsdaten und meldet das nicht.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">5</div>
+        <div class="trap-body">
+          <h3>Die Chargengröße der Formel steuert die Losgröße nicht</h3>
+          <p>1.000 kg in der Formel heißen nur: in diesem Verhältnis. Die Losgröße kommt aus Mehrfach-, Mindest- und Höchstmenge der Standardauftragseinstellungen. Weil alle Formelzeilen skalierbar sind, fährt ein Vorschlag über 500 kg sauber mit halben Positionen — und einer über 2.137 kg genauso, solange kein Modifikator das verhindert.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">6</div>
+        <div class="trap-body">
+          <h3>Ohne Planzahlenverrechnung plant das System doppelt</h3>
+          <p><em>Kein</em> ist der Ist-Zustand des Plans <code>Produktpro</code>: Jeder Kundenauftrag kommt zur Planzahl hinzu, statt sie zu verbrauchen. Bei 100 Gebinden Planzahl und 100 Gebinden Auftrag entstehen 200 — ein voller Reaktoransatz zu viel.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">7</div>
+        <div class="trap-body">
+          <h3>Ein Vorschlag ist noch kein Auftrag — und heißt anders</h3>
+          <p>In der deutschen Oberfläche heißen die geplanten Aufträge <em>Bestellvorschläge</em> (<code>mi=ReqPO</code>), und sie entstehen in drei Arten, die der Motor im Feld <code>REFTYPE</code> unterscheidet: 31 geplanter Produktionsauftrag für den Stücklistenartikel, 46 Chargenauftragsvorschlag für die Formelartikel, 33 geplante Bestellung für die Rohstoffe. Umgewandelt wird über <em>Genehmigen</em> und <em>Umwandlung</em> in der Oberfläche; über OData ist die Entität <code>PlannedOrders</code> nur lesbar.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">8</div>
+        <div class="trap-body">
+          <h3>Jeder Lauf überschreibt die Vorschläge des Plans</h3>
+          <p>Solange statischer und dynamischer Plan derselbe sind, verschwindet mit dem nächsten Lauf die Grundlage, auf der jemand gerade bestellt hat. Deshalb die Trennung in Schritt 5 — und deshalb <em>Neu erzeugen</em> nur auf dem statischen Plan, während der dynamische die Nettobedarfsansicht trägt.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">9</div>
+        <div class="trap-body">
+          <h3>Die Planzahl trägt ihr eigenes Datum</h3>
+          <p>Eine Planzahlenzeile ist ein Bedarf an <em>einem</em> Tag, nicht ein Durchschnitt über den Zeitraum. Das Sammelbedarfsintervall bündelt nur, es verteilt nicht: Dieselbe Jahresmenge in Monatszeilen erfasst setzt rund 430 Gebinde auf einen Termin und damit vier bis fünf Chargenaufträge mit identischem Datum — über 40 Reaktorstunden an einem Achtstundentag, von der Grobterminierung ohne Kapazitätsgrenze anstandslos bestätigt. Die Feinheit der Planzahl ist der wirksamere Hebel als die Kapazitätsgrenze, und sie kostet nichts.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">10</div>
+        <div class="trap-body">
+          <h3>Zeitgrenzen werden übersteuert, Margen addiert</h3>
+          <p>Beide Werte gibt es doppelt, am Plan und an der Gruppe — aber sie verrechnen sich unterschiedlich. Bei einer <strong>Zeitgrenze</strong> entscheidet das Kennzeichen: <code>if (reqPlanSched.TimeFenceCovFixed) return reqPlanSched.TimeFenceCov;</code> — ist es gesetzt, gilt der Planwert für <em>alle</em> Gruppen, sonst die Gruppe. Bei einer <strong>Marge</strong> gibt es kein Kennzeichen, sie summieren sich: <code>return reqPlanSched.OrderingMargin + super();</code>. Zwei Tage in der Gruppe und ein Tag im Plan ergeben drei.</p>
+          <p>Praktische Folge: Eine Zahl in einem Zeitgrenzenfeld des Plans ohne gesetztes Kennzeichen ist wirkungslose Dekoration — in <code>Produktpro</code> stehen deshalb vier Felder auf 100, die nichts tun. Eine Zahl in einem Margenfeld wirkt dagegen immer.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">11</div>
+        <div class="trap-body">
+          <h3>Der Haken „Begrenzte Kapazität“ allein tut nichts</h3>
+          <p>Drei Nullen können ihn aushebeln, jede für sich. Steht der <strong>Kapazitätsplanungszeitraum</strong> der Gruppe auf 0, liefern <code>timeFenceFiniteCap</code> und <code>timeFenceBottleneckCap</code> beide 0 — die erste Zeile beider Methoden ist <code>if (this.timeFenceCapacity(_setupDim) == 0) return 0;</code>. Steht der <strong>Planungszeitraum für begrenzte Kapazität</strong> auf 0, liegt das Fenster bei <code>heute − 1</code>. Und <strong>Begrenzte Kapazität für Engpassressourcen</strong> ohne den Hauptschalter bleibt folgenlos, weil <code>bottleneckCapFenceDate()</code> <code>dateNull()</code> zurückgibt, sobald <code>capacityLimited()</code> falsch ist.</p>
+          <p>Umgekehrt ist das der Hebel für die Engpassvariante: Hauptschalter an, allgemeines Fenster auf 0, Engpassfenster auf 21 — dann wird <em>nur</em> die markierte Maschine endlich geplant. Dass das Engpassfenster nicht am Kapazitätsplanungszeitraum gedeckelt wird, das allgemeine dagegen schon, ist Absicht: <code>if (TimeFenceFiniteCap &gt; timeFenceCapacity) return timeFenceCapacity;</code>.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">12</div>
+        <div class="trap-body">
+          <h3>Effizienz nicht zweimal modellieren</h3>
+          <p>Die Reaktorreinigung steht bei CAI1 bereits als <strong>Rüstzeit</strong> an <code>REAK-01</code> — 2,0 von 10 Stunden je Ansatz. Sie zusätzlich über einen Effizienzgrad unter 100 % abzubilden hieße, dieselbe Zeit zweimal zu verbrauchen. Effizienz gehört an das, was im Arbeitsplan <em>nicht</em> steht: Anfahrverluste, Nacharbeit, Bedienerwechsel.</p>
+          <p>Und die beiden Prozentfelder an der Ressource sind nicht dasselbe. Der <strong>Effizienzgrad</strong> (<code>EffectivityPct</code>) wirkt in Grob- und Feinterminierung, der <strong>Grobterminierungsprozentsatz</strong> (<code>OperationSchedPct</code>) nur in der Grobterminierung: <code>addResource(…, roughScheduling ? OperationSchedPct / 100 : 1, …, EffectivityPct / 100)</code>. Da CAI1 grob terminiert, wirken beide — wer Reserve einplanen will, benutzt genau einen davon.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Nächster Schritt</h2>
+    <p class="prose">Die Schnittstellenarbeit ist erledigt, der Plan läuft, die Mengenseite ist verprobt. Was noch offen ist, in dieser Reihenfolge:</p>
+    <ul>
+      <li><strong>Planungszeitraum entscheiden.</strong> Der feste 30-Tage-Horizont am Plan übersteuert die 120 und 180 Tage der Gruppen. Für Testläufe sinnvoll — als Dauerzustand das Kennzeichen <em>Fester Planungszeitraum</em> wieder ausschalten, sonst sieht die Min./Max.-Auffüllung der Rohstoffe bei 14 bis 21 Tagen Bestellzeit nur 9 bis 16 Tage Bedarf.</li>
+      <li><strong><code>mi=ReqPlanSched</code></strong> — die Trennung in <code>PLAN-STAT</code> und <code>PLAN-DYN</code> nach der Feldtabelle nachholen, damit ein Lauf nicht die Grundlage der Entscheidung von gestern überschreibt. <code>Produktpro</code> erst danach löschen.</li>
+      <li><strong><code>mi=ReqParameters</code></strong> — <em>Kalender des heutigen Tages</em> auf <code>KAL</code> setzen; das Feld ist noch leer.</li>
+      <li><strong><a href="#stufe2">Stufe zwei</a></strong>, wenn die Termine tragen sollen: Hauptschalter <em>Begrenzte Kapazität</em> an, allgemeines Fenster auf 0, <em>Begrenzte Kapazität für Engpassressourcen</em> an und deren Zeitraum auf 21 Tage — dann wird allein <code>REAK-01</code> endlich geplant. Dazu die beiden Haken <em>Die berechnete Verzögerung zum Bedarfsdatum hinzufügen</em> für Einkauf und Produktion gemeinsam. Vorher die Stundenwerte aus <code>ROUTEOPR</code> gegen die Wirklichkeit prüfen.</li>
+    </ul>
+    <p class="prose">Nach jedem Lauf kann ich die Bestellvorschläge über <code>PlannedOrders</code> auslesen und gegen die Prüfsteine rechnen. Weicht etwas ab, liegt die Ursache nach aller Erfahrung in einem der Felder aus Schritt 3 oder 4 — die lassen sich über die Schnittstelle korrigieren.</p>
+    <p class="prose">Die Planzahl ist entschieden und eingerechnet: 100 Gebinde je Woche. Sie trifft die Anlage so genau, dass weder Kapazität noch Lagerplatz zur Frage werden — ein Chargenpaar je Woche, ein Viertel der Reaktorschicht, 13 Tonnen Rohstoff bei voller Auffüllung. Zwei Dinge sind trotzdem festzuhalten:</p>
+    <ul>
+      <li><strong>Die Bestellzeiten sind geschätzt.</strong> Sie stehen direkt im Minimum: 14 Tage beim Epoxidharz ergeben 3.200 kg, 21 Tage beim Beschleuniger 200 kg. Beim ersten echten Lieferanten sind beide Werte nachzurechnen, sonst trägt der Sicherheitsbestand die falsche Spanne.</li>
+      <li><strong>Wächst der Absatz, wächst nicht die Losgröße.</strong> Mehrfach- und Höchstmengen hängen an den Maschinen. Bei 200 Gebinden je Woche entstehen zwei Ansätze je Woche, nicht ein doppelter — erst eine zweite Schicht oder <code>REAK-02</code> parallel ändert daran etwas, und dann sind die Rüstzeiten neu zu rechnen.</li>
+    </ul>
+    <p class="prose">Sobald du zustimmst, lege ich die Schritte 1 bis 4 und 6 über die Schnittstelle an und bereite Schritt 5 so vor, dass in der Oberfläche nur noch die Feldwerte einzutragen sind.</p>
+  </section>
+
+  <footer>
+    Belege: Microsoft Learn — <em>Get started with master planning</em>, <em>Migration to Planning Optimization for master planning</em>, <em>Coverage settings</em>, <em>Replenishment methods and quantity modification</em>, <em>Master planning for products with limited shelf life</em>, <em>Forecast reduction keys</em>, <em>Safety stock fulfillment</em>, <em>Default order settings</em>. Ist-Zustand am 06.10.2026 aus <code>REQGROUP</code>, <code>REQPLAN</code>, <code>REQPLANSCHED</code>, <code>REQPARAMETERS</code>, <code>REQITEMTABLE</code>, <code>REQPO</code> und <code>REQLOG</code> der Anwendungsdatenbank gelesen, die Kapazitäts- und Effizienzwerte am 23.12.2026 aus <code>WRKCTRTABLE</code>, <code>WRKCTRCAPRES</code>, <code>WRKCTRACTIVITYRESOURCEREQUIREMENT</code> und <code>WORKCALENDARDATELINE</code>; die Wirkungskette der begrenzten Kapazität aus <code>WrkCtrScheduler_Req.limitedCapacityToDate</code>, <code>WrkCtrParmSchedule</code>, <code>ReqTransPoMarkSched</code> und <code>ReqPlanData_Sched.timeFenceFiniteCap</code>; deutsche Beschriftungen aus den Label-Ressourcen, Enum-Werte und das Haltbarkeitsverhalten aus dem Quellcode-Index. Wird der Bauplan umgesetzt, gehört das Ergebnis nach <code>docs/mandant-cai1.html</code>.
+  </footer>
+
+</div>
+</body>
+</html>
