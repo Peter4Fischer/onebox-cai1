@@ -653,7 +653,28 @@ slmgr /xpr      # danach: Ablaufdatum ~180 Tage in der Zukunft
    unter fester Adresse erreichen soll, braucht es einen externen Switch.
 4. Arbeitsspeicher **fest**, dynamischen Arbeitsspeicher aus. Bisher waren knapp 12 GB
    zugewiesen; wenn der Host es hergibt, 24–28 GB.
-5. `Set-VM -Name <VM> -CheckpointType Disabled`
+5. Prüfpunkte **und automatische Prüfpunkte** abschalten:
+   `Set-VM -Name <VM> -CheckpointType Disabled -AutomaticCheckpointsEnabled $false`.
+   Hyper-V unter Windows 10/11 legt sonst bei **jedem Start** einen Prüfpunkt an — auf dem
+   neuen Notebook entstand so eine zweite `.avhd`, das Laufwerk lief voll, die VM ging in
+   *Angehalten – kritisch* (2026-12-27).
+6. Hängt die VM doch an einer `.avhd`-Kette und das Zusammenführen scheitert (Prüfpunkte
+   weg, Dateien noch da): VM **aus**, dann manuell — die Kette in einem Durchgang in die Basis
+   und die VM wieder an die Basis hängen. Bei **fester** Basis (`Get-VHD … VhdType = Fixed`)
+   braucht das kaum zusätzlichen Platz.
+   ```powershell
+   Get-ChildItem <Ordner>\*.avhd | ForEach-Object { Get-VHD $_.FullName | Select-Object Path, ParentPath }
+   Merge-VHD -Path "<neueste>.avhd" -DestinationPath "<Basis>.vhd"
+   Get-VMHardDiskDrive -VMName <VM> | Set-VMHardDiskDrive -Path "<Basis>.vhd"
+   ```
+   Vorher die Kette per `ParentPath` bestätigen — welche Datei die VM benutzt, zeigt
+   `(Get-VM <VM>).HardDrives.Path`. Nie eine `.avhd` verschieben, die als `ParentPath` auftaucht.
+   **Direkt in die Basis zusammenführen, nicht Stufe für Stufe:** `-DestinationPath` darf
+   mehrere Ebenen höher liegen (Microsoft: „merges all data from Child4 and Child3 up to
+   Child2"). Das automatische Zusammenführen von Hyper-V schrieb dagegen in die mittlere
+   `.avhd` — die ist dynamisch, wuchs und ließ das Laufwerk volllaufen. Die `.avhd`-Dateien
+   werden von `Merge-VHD` **nicht gelöscht**, sind danach aber ungültig: erst nach
+   erfolgreichem Start an der Basis von Hand löschen.
 
 **Erster Start:**
 
@@ -672,7 +693,17 @@ dort, braucht aber Treiber- und Netzwerkanpassungen. Wenn möglich bei Hyper-V b
 > 10.0.50 gehoben. Keine Datenübernahme, das Paket bringt die Datenupgrade-Skripte mit
 > (anders als Weg 1, siehe 8.9).
 >
-> ⚠️ Geschrieben am 2026-12-19, **noch nicht durchlaufen**. Quelle des Updateablaufs:
+> **Prüfpunkt-Panne (2026-12-27):** Der Update selbst lief ohne Befund. Was schiefging, lag
+> an den Prüfpunkten: Prüfpunkt „vor Update" gelöscht → Zusammenführen in die *mittlere*,
+> dynamische `.avhd` → Host-Laufwerk voll; dazu legte Hyper-V beim nächsten Start einen
+> automatischen Prüfpunkt an → VM *Angehalten – kritisch* bei 0 Byte frei. Gelöst mit hartem
+> Ausschalten und `Merge-VHD` direkt in die feste Basis (8.10 Schritt 6) — lief mit 400 MB
+> frei durch. **Lehre:** Auf einem Notebook ohne Platzreserve statt Prüfpunkt lieber nur das
+> AxDB-Backup als Rückfallebene; automatische Prüfpunkte vor dem ersten Start abschalten.
+>
+> ✅ **Durchlaufen am 2026-12-26/27** — Ergebnis Anwendung 10.0.50 (Build 10.0.2919.42),
+> Plattform Update74 (7.0.8358.21), CAI1 vollständig. Befunde des Laufs in der
+> Änderungshistorie (§9). Quelle des Updateablaufs:
 > [Install deployable packages from the command line](https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/deployment/install-deployable-package).
 
 **Zeitpunkt.** Laut [Service update availability](https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/get-started/public-preview-releases):
@@ -704,8 +735,13 @@ Updates sind kumulativ, der Sprung über 10.0.49 hinweg ist üblich.
    In der VM: Datenträgerverwaltung (`diskmgmt.msc`) → `C:` → **Volume erweitern**.
 3. **Auf 10.0.48 abnehmen** (8.8) — *vor* dem Update, damit ein späterer Fehler eindeutig dem
    Update oder dem Umzug zuzuordnen ist.
-4. **Rückfallebene:** AxDB-Backup nach 8.2 Schritt 1 und **ein** Prüfpunkt „vor Update
-   10.0.50". Nach erfolgreichem Update wieder löschen, sonst wächst eine neue `.avhd`.
+4. **Rückfallebene:** AxDB-Backup nach 8.2 Schritt 1, mit `RESTORE VERIFYONLY` prüfen und
+   **aus der VM auf den Host kopieren** (erweiterte Sitzung, Kopieren und Einfügen).
+   **Keinen Prüfpunkt** anlegen, wenn auf dem Host-Laufwerk nicht mindestens die Größe der
+   Basis-`.vhd` frei ist — Löschen des Prüfpunkts führt sonst in die Panne aus dem Kopf
+   dieses Abschnitts. Mit genug Platz ist ein Prüfpunkt „vor Update 10.0.50" zusätzlich
+   möglich; dann nach dem Update bei **ausgeschalteter** VM löschen und das Zusammenführen
+   abwarten, bei Problemen 8.10 Schritt 6.
 5. **Paket holen:** LCS → Shared asset library → **Software deployable package** →
    Service-Update-Paket 10.0.50 (genauen Namen dort ablesen). In der VM nach `C:\Temp\`
    (kein Benutzerordner), Rechtsklick → Eigenschaften → **Zulassen**, dann entpacken.
@@ -734,7 +770,8 @@ Updates sind kumulativ, der Sprung über 10.0.49 hinweg ist üblich.
    - Kein Build nötig: CAI1 hat keine eigenen X++-Modelle. Die VS-Entwicklungswerkzeuge
      aktualisiert das Paket selbst.
    - Versionsangaben in `CLAUDE.md` (Abschnitt *Umgebung*) nachziehen.
-8. **Abnahme** wie 8.8 wiederholen, dann den Prüfpunkt aus Schritt 4 löschen.
+8. **Abnahme** wie 8.8 wiederholen; falls in Schritt 4 doch ein Prüfpunkt angelegt wurde,
+   ihn erst danach löschen.
 
 ---
 
