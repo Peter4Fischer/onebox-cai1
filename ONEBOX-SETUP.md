@@ -9,8 +9,8 @@
 > **Verifikations-Schritt**. Schritte, die **der Benutzer manuell** machen muss
 > (Portale, D365-UI), sind in **§6** zusammengefasst — dem Benutzer frühzeitig sagen,
 > damit er sie parallel erledigen kann.
-> Zuletzt aktualisiert: 2026-10-25 (Grundsetup verifiziert auf Onebox 10.0.48;
-> §8 „Umzug mit Datenübernahme“ ergänzt).
+> Zuletzt aktualisiert: 2026-12-29 (Grundsetup verifiziert auf Onebox 10.0.48, Box seit
+> 2026-12-26 auf 10.0.50; §9 „Cloud-Testumgebung“ ergänzt).
 
 > **Basisordner:** Alle Codeblöcke unten gehen von
 > `C:\Users\localadmin\Desktop\VibeConfig\Onebox-Backup-Template\` aus.
@@ -703,7 +703,7 @@ dort, braucht aber Treiber- und Netzwerkanpassungen. Wenn möglich bei Hyper-V b
 >
 > ✅ **Durchlaufen am 2026-12-26/27** — Ergebnis Anwendung 10.0.50 (Build 10.0.2919.42),
 > Plattform Update74 (7.0.8358.21), CAI1 vollständig. Befunde des Laufs in der
-> Änderungshistorie (§9). Quelle des Updateablaufs:
+> Änderungshistorie (§10). Quelle des Updateablaufs:
 > [Install deployable packages from the command line](https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/deployment/install-deployable-package).
 
 **Zeitpunkt.** Laut [Service update availability](https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/get-started/public-preview-releases):
@@ -775,7 +775,77 @@ Updates sind kumulativ, der Sprung über 10.0.49 hinweg ist üblich.
 
 ---
 
-## 9. Änderungshistorie
+## 9. Cloud-Testumgebung (Trial) — vorbereitet, nicht gestartet
+
+> **Stand 2026-12-29: zurückgestellt, keine Zeit.** Adminrolle ist vergeben, das Testangebot
+> war im Bestellvorgang geöffnet, wurde aber **nicht abgeschlossen**. Es läuft keine Frist.
+> Weiter bei 9.2 Schritt 1.
+
+### 9.1 Wozu und welcher Typ
+
+Auf der Onebox nicht nutzbar: Planungsoptimierung (nur Tier 2 oder höher) sowie laut Microsoft
+Copilot/Agents, ERP-MCP-Server, Business Skills und Work IQ. Dass die lokale VHD darunter fällt,
+ist aus dem Ausschluss cloudgehosteter Entwicklungsumgebungen abgeleitet.
+
+| | Trial (abonnementbasiert) | Unified Developer Environment (UDE) |
+|---|---|---|
+| Lizenz | kostenlose Testlizenz | gekaufte Lizenz (Finance/SCM) oder Partner Sandbox |
+| X++-Entwicklung | nein | ja |
+| Planungsoptimierung | ja, ausdrücklich enthalten | nicht geprüft |
+| ERP-MCP-Server, Business Skills | **ungeklärt** — in den Voraussetzungen stehen nur Tier 2+ und UDE | ja |
+
+Vorgesehen ist zuerst der **Trial**. Eine UDE entsteht nur per PowerShell-Vorlage oder
+Provisioning App mit `DevToolsEnabled=true`; der Typ ist nachträglich nicht änderbar.
+
+**CAI1 zieht nicht mit:** Cloudgehostete Umgebungen lassen sich nicht in Unified-Umgebungen
+kopieren, für eine lokale VHD ist kein Weg bekannt. CAI1 müsste neu aufgebaut werden.
+
+### 9.2 Ablauf
+
+Erledigt: Der D365-Admin-Benutzer der Onebox (`<benutzer>@<tenant>.onmicrosoft.com`) ist seit
+2026-12-29 **Globaler Administrator** des Mandanten.
+
+1. **Testlizenz:** [admin.microsoft.com](https://admin.microsoft.com/) → Marketplace →
+   **Dynamics 365 Supply Chain Management Trial** (0,00 EUR, 25 Lizenzen, **1 Monat**).
+   Finance nicht zusätzlich nötig, beide Vorlagen installieren dieselben Anwendungen.
+   Anschrift der Organisation und eine Zahlungsmethode sind Pflicht; laut Bestellseite dient
+   sie nur der Identitätsprüfung und wird nicht belastet.
+2. **Lizenz zuweisen:** Benutzer → Aktive Benutzer → Lizenzen und Apps; danach neu anmelden.
+3. **Umgebung:** [Power Platform Admin Center](https://admin.powerplatform.microsoft.com/) →
+   Verwalten → Umgebungen → Neu. Typ **Testversion (abonnementbasiert)**,
+   **Dynamics 365-Apps aktivieren = Ja** (später nicht änderbar), Vorlage **Supply Chain
+   Management (Preview)**, Name und URL-Hostname höchstens 19 Zeichen. Dauer etwa 1 Stunde.
+
+**Vor dem Start klären**, weil der Monat ab Abschluss läuft: Was wird ausprobiert, und welche
+CAI1-Daten braucht es dafür? Verlängerung ist laut Microsoft bei abonnementbasierten Trials
+möglich, für dieses Angebot aber nicht bestätigt — mit einem Monat planen.
+
+### 9.3 Stolpersteine
+
+- **„Login is not supported for consumer users":** Anmeldung mit privatem Microsoft-Konto. Das
+  M365 Admin Center verlangt das `…onmicrosoft.com`-Konto; InPrivate-Fenster verwenden.
+- **„Your account doesn't have permission":** Dem Konto fehlte die Adminrolle. Das private Konto,
+  mit dem Azure eingerichtet wurde, konnte sie im [Azure-Portal](https://portal.azure.com/)
+  vergeben: Microsoft Entra ID → Benutzer → Zugewiesene Rollen → Zuweisungen hinzufügen.
+- **„Jetzt testen" ausgegraut, „Zahlungsinformationen konnten nicht geladen werden":** noch
+  ungelöst. Es fehlten Anschrift und Zahlungsmethode; hilft das Nachtragen nicht, eigenes
+  Browserprofil statt InPrivate versuchen (blockierte Drittanbieter-Cookies).
+- **Den Mandanten nicht löschen oder umbauen:** Onebox-Anmeldung und `d365fo`-MCP hängen daran.
+  Das private Konto als Ersatzzugang behalten.
+- **Offen:** MFA für das neue Administratorkonto einrichten (Stand unbekannt) oder die Rolle bis
+  zum Start wieder entziehen.
+
+Quellen: [Unified admin trials](https://learn.microsoft.com/power-platform/admin/unified-experience/admin-trials) ·
+[Umgebung per Vorlage](https://learn.microsoft.com/power-platform/admin/unified-experience/tutorial-deploy-new-environment-with-erp-template) ·
+[ERP-MCP-Voraussetzungen](https://learn.microsoft.com/dynamics365/fin-ops-core/dev-itpro/copilot/copilot-mcp#prerequisites) ·
+[Kopierszenarien](https://learn.microsoft.com/power-platform/admin/unified-experience/tutorial-copy-lifecycle-services-environment-unified-environment#different-copy-or-restore-scenarios)
+
+---
+
+## 10. Änderungshistorie
+
+**2026-12-29** — §9 „Cloud-Testumgebung (Trial)" ergänzt: Adminrolle vergeben, Testversion
+gefunden, aber nicht gestartet. Historie von §9 auf §10 verschoben.
 
 **2026-12-26** — Erster Teildurchlauf von §8.10 auf dem neuen Notebook: VM ohne Netz, bis der
 Adapter auf den `Default Switch` umgestellt war. §8.10 Schritt 1/3 entsprechend korrigiert
