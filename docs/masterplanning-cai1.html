@@ -483,9 +483,9 @@
     <p class="standfirst">Der Motor ist nicht wählbar: Die Planungsoptimierung lässt sich auf einer Onebox nicht installieren, CAI1 plant also mit dem abgekündigten eingebauten Motor — der für Prozessfertigung ohnehin mehr kann. Die Strategie ist entschieden: <strong>Mischform</strong>. Fertigwaren laufen auf Bedarf und Planzahlen, Rohstoffe über Min./Max. mit Sicherheitsbestand. Die Planzahl steht bei <strong>100 Gebinden in der Woche</strong> — und trifft damit die Maschinen genau: eine Woche, ein Chargenpaar, ein Abfüllauftrag. Dieses Papier hält die Festlegungen fest und nennt jeden Wert, der zu setzen ist.</p>
     <dl class="facts">
       <div><dt>Umgebung</dt><dd>usnconeboxax1aos<br>.cloud.onebox.dynamics.com</dd></div>
-      <div><dt>Version</dt><dd>10.0.48 · Plattform 7.0.7996.43</dd></div>
+      <div><dt>Version</dt><dd>10.0.50 · Plattform 7.0.8358.21</dd></div>
       <div><dt>Mandant</dt><dd>CAI1 · Standort PROD</dd></div>
-      <div><dt>Stand</dt><dd>23.12.2026</dd></div>
+      <div><dt>Stand</dt><dd>30.12.2026</dd></div>
     </dl>
   </header>
 
@@ -1148,6 +1148,15 @@
           <p>Und die beiden Prozentfelder an der Ressource sind nicht dasselbe. Der <strong>Effizienzgrad</strong> (<code>EffectivityPct</code>) wirkt in Grob- und Feinterminierung, der <strong>Grobterminierungsprozentsatz</strong> (<code>OperationSchedPct</code>) nur in der Grobterminierung: <code>addResource(…, roughScheduling ? OperationSchedPct / 100 : 1, …, EffectivityPct / 100)</code>. Da CAI1 grob terminiert, wirken beide — wer Reserve einplanen will, benutzt genau einen davon.</p>
         </div>
       </div>
+      <div class="trap">
+        <div class="trap-n">13</div>
+        <div class="trap-body">
+          <h3>Gesperrter Bestand: das Vorschau-Feature hilft hier nicht</h3>
+          <p>Seit 10.0.47 gibt es <em>(Vorschau) Gesperrte Transaktionen von der Planung ausschließen, wenn der Bestandsstatus keine Dimension der Disposition ist</em>, auch in 10.0.50 noch als Vorschau. Die Beschreibung passt genau auf die Gruppe <code>WMS</code>, das Feature wirkt aber nur mit der Planungsoptimierung. In CAI1 ist es aus und kann aus bleiben. Es nähme gesperrten Bestand und seine Gegenbuchung aus den <em>Nettoanforderungen</em>; laut Microsoft gelten Artikel mit sperrendem Status in der Planung ohnehin als fehlend und werden nachbeschafft.</p>
+          <p>Zu beachten bleibt, welcher Status überhaupt sperrt: nur <code>SPERR</code>. <code>FREI</code> und <code>QS</code> sperren nicht, Ware in Prüfung zählt also voraussichtlich als verfügbar. Soll sie das nicht, gehört die Charge auf den Dispositionscode <code>GESPERRT</code>, der als einziger nicht in die Planung eingeht (<code>PDSNETTABLE = 0</code>). Auch abgelaufene Chargen werden über den Dispositionscode gesperrt, nicht über den Bestandsstatus: Der Plan rechnet mit Haltbarkeitsdaten, und beides zusammen kann den Bestand laut Microsoft doppelt abziehen.</p>
+          <p class="why">Aus Einrichtung, Quellcode und Doku abgeleitet (30.12.2026), nicht durch einen Planungslauf geprüft.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1170,7 +1179,7 @@
   </section>
 
   <footer>
-    Belege: Microsoft Learn — <em>Get started with master planning</em>, <em>Migration to Planning Optimization for master planning</em>, <em>Coverage settings</em>, <em>Replenishment methods and quantity modification</em>, <em>Master planning for products with limited shelf life</em>, <em>Forecast reduction keys</em>, <em>Safety stock fulfillment</em>, <em>Default order settings</em>. Ist-Zustand am 06.10.2026 aus <code>REQGROUP</code>, <code>REQPLAN</code>, <code>REQPLANSCHED</code>, <code>REQPARAMETERS</code>, <code>REQITEMTABLE</code>, <code>REQPO</code> und <code>REQLOG</code> der Anwendungsdatenbank gelesen, die Kapazitäts- und Effizienzwerte am 23.12.2026 aus <code>WRKCTRTABLE</code>, <code>WRKCTRCAPRES</code>, <code>WRKCTRACTIVITYRESOURCEREQUIREMENT</code> und <code>WORKCALENDARDATELINE</code>; die Wirkungskette der begrenzten Kapazität aus <code>WrkCtrScheduler_Req.limitedCapacityToDate</code>, <code>WrkCtrParmSchedule</code>, <code>ReqTransPoMarkSched</code> und <code>ReqPlanData_Sched.timeFenceFiniteCap</code>; deutsche Beschriftungen aus den Label-Ressourcen, Enum-Werte und das Haltbarkeitsverhalten aus dem Quellcode-Index. Wird der Bauplan umgesetzt, gehört das Ergebnis nach <code>docs/mandant-cai1.html</code>.
+    Belege: Microsoft Learn — <em>Get started with master planning</em>, <em>Migration to Planning Optimization for master planning</em>, <em>Coverage settings</em>, <em>Replenishment methods and quantity modification</em>, <em>Master planning for products with limited shelf life</em>, <em>Forecast reduction keys</em>, <em>Safety stock fulfillment</em>, <em>Default order settings</em>, <em>Inventory statuses</em>, <em>Inventory blocking</em>, <em>What’s new in 10.0.47</em>. Ist-Zustand am 06.10.2026 aus <code>REQGROUP</code>, <code>REQPLAN</code>, <code>REQPLANSCHED</code>, <code>REQPARAMETERS</code>, <code>REQITEMTABLE</code>, <code>REQPO</code> und <code>REQLOG</code> der Anwendungsdatenbank gelesen, die Kapazitäts- und Effizienzwerte am 23.12.2026 aus <code>WRKCTRTABLE</code>, <code>WRKCTRCAPRES</code>, <code>WRKCTRACTIVITYRESOURCEREQUIREMENT</code> und <code>WORKCALENDARDATELINE</code>, Bestandsstatus und Dispositionscodes am 30.12.2026 aus <code>WHSINVENTSTATUS</code> und <code>PDSDISPOSITIONMASTER</code>; die Wirkungskette der begrenzten Kapazität aus <code>WrkCtrScheduler_Req.limitedCapacityToDate</code>, <code>WrkCtrParmSchedule</code>, <code>ReqTransPoMarkSched</code> und <code>ReqPlanData_Sched.timeFenceFiniteCap</code>; deutsche Beschriftungen aus den Label-Ressourcen, Enum-Werte und das Haltbarkeitsverhalten aus dem Quellcode-Index. Wird der Bauplan umgesetzt, gehört das Ergebnis nach <code>docs/mandant-cai1.html</code>.
   </footer>
 
 </div>
