@@ -1180,6 +1180,29 @@
           <p class="why">Aus Quellcode und Doku abgeleitet (30.12.2026), ebenfalls ohne Planungslauf.</p>
         </div>
       </div>
+      <div class="trap">
+        <div class="trap-n">15</div>
+        <div class="trap-body">
+          <h3>Disposition nach Dimensionen: ein Haken, der die Artikeldeckung mitzieht</h3>
+          <p>Der zweite Weg aus Punkt 14 wird an der Lagerdimensionsgruppe eingestellt, nicht am Artikel: <code>mi=EcoResStorageDimensionGroup</code>, Gruppe <code>WMS</code>, Bereich <em>Lagerdimensionen</em>, in der Zeile für den Bestandsstatus <em>Disposition nach Dimensionen</em> ankreuzen. Das geht auch bei vorhandenen Lagerbuchungen; gesperrt sind dann nur Optionen wie <em>Aktiv</em> oder die physische und wertmäßige Bestandsführung.</p>
+          <p><strong>Für CAI1 nicht empfohlen.</strong> <code>SPERR</code> ist bereits ein sperrender Status, die Menge deckt auch so keinen Bedarf. Sinnvoll wird der Haken erst, wenn nicht sperrende Status wie <code>QS</code> getrennt geplant werden sollen. Wer ihn setzt, muss nachziehen:</p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr><th>Betroffen</th><th>Folge</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Artikeldeckung</th><td>Die acht Sätze (<code>CAI-FERT-001</code>, <code>CAI-ROH-001</code> bis <code>-007</code>) tragen keinen Status und müssten auf <code>FREI</code> lauten. Sonst greifen vermutlich die Mindestbestände der sieben Rohstoffe nicht mehr. Für <code>SPERR</code> lässt D365 keine Deckung zu.</td></tr>
+                <tr><th scope="row">Bedarfe</th><td>Aufträge, Produktionsaufträge und Planzahlen müssen <code>FREI</code> tragen. Der Status ist in den Lagerortverwaltungsparametern Standard; offene Belege und Planzahlen trotzdem prüfen.</td></tr>
+                <tr><th scope="row">Bestand in <code>QS</code></th><td>Deckt keinen <code>FREI</code>-Bedarf mehr, es entstehen zusätzliche Bestellvorschläge.</td></tr>
+                <tr><th scope="row">Reichweite</th><td>Gilt für alle zehn CAI1-Artikel der Gruppe. Andere Mandanten nutzen <code>WMS</code> derzeit nicht.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Danach einen neuen Planungslauf starten und die <em>Nettoanforderungen</em> prüfen.</p>
+          <p class="why">Aus Quellcode, Doku und der Einrichtung in CAI1 abgeleitet (30.12.2026). Der Haken ist nicht gesetzt, die Folgen sind nicht getestet.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1202,7 +1225,7 @@
   </section>
 
   <footer>
-    Belege: Microsoft Learn — <em>Get started with master planning</em>, <em>Migration to Planning Optimization for master planning</em>, <em>Coverage settings</em>, <em>Replenishment methods and quantity modification</em>, <em>Master planning for products with limited shelf life</em>, <em>Forecast reduction keys</em>, <em>Safety stock fulfillment</em>, <em>Default order settings</em>, <em>Inventory statuses</em>, <em>Inventory blocking</em>, <em>What’s new in 10.0.47</em>, <em>Item substitution for formulas and bills of materials</em>, <em>Planning Optimization fit analysis</em>, <em>Calculate sales order delivery dates using CTP</em>. Ist-Zustand am 06.10.2026 aus <code>REQGROUP</code>, <code>REQPLAN</code>, <code>REQPLANSCHED</code>, <code>REQPARAMETERS</code>, <code>REQITEMTABLE</code>, <code>REQPO</code> und <code>REQLOG</code> der Anwendungsdatenbank gelesen, die Kapazitäts- und Effizienzwerte am 23.12.2026 aus <code>WRKCTRTABLE</code>, <code>WRKCTRCAPRES</code>, <code>WRKCTRACTIVITYRESOURCEREQUIREMENT</code> und <code>WORKCALENDARDATELINE</code>, Bestandsstatus und Dispositionscodes am 30.12.2026 aus <code>WHSINVENTSTATUS</code> und <code>PDSDISPOSITIONMASTER</code>; die Wirkungskette der begrenzten Kapazität aus <code>WrkCtrScheduler_Req.limitedCapacityToDate</code>, <code>WrkCtrParmSchedule</code>, <code>ReqTransPoMarkSched</code> und <code>ReqPlanData_Sched.timeFenceFiniteCap</code>; deutsche Beschriftungen aus den Label-Ressourcen, Enum-Werte und das Haltbarkeitsverhalten aus dem Quellcode-Index. Wird der Bauplan umgesetzt, gehört das Ergebnis nach <code>docs/mandant-cai1.html</code>.
+    Belege: Microsoft Learn — <em>Get started with master planning</em>, <em>Migration to Planning Optimization for master planning</em>, <em>Coverage settings</em>, <em>Replenishment methods and quantity modification</em>, <em>Master planning for products with limited shelf life</em>, <em>Forecast reduction keys</em>, <em>Safety stock fulfillment</em>, <em>Default order settings</em>, <em>Inventory statuses</em>, <em>Inventory blocking</em>, <em>Inventory costing FAQ</em>, <em>What’s new in 10.0.47</em>, <em>Item substitution for formulas and bills of materials</em>, <em>Planning Optimization fit analysis</em>, <em>Calculate sales order delivery dates using CTP</em>. Ist-Zustand am 06.10.2026 aus <code>REQGROUP</code>, <code>REQPLAN</code>, <code>REQPLANSCHED</code>, <code>REQPARAMETERS</code>, <code>REQITEMTABLE</code>, <code>REQPO</code> und <code>REQLOG</code> der Anwendungsdatenbank gelesen, die Kapazitäts- und Effizienzwerte am 23.12.2026 aus <code>WRKCTRTABLE</code>, <code>WRKCTRCAPRES</code>, <code>WRKCTRACTIVITYRESOURCEREQUIREMENT</code> und <code>WORKCALENDARDATELINE</code>, Bestandsstatus und Dispositionscodes am 30.12.2026 aus <code>WHSINVENTSTATUS</code> und <code>PDSDISPOSITIONMASTER</code>; die Wirkungskette der begrenzten Kapazität aus <code>WrkCtrScheduler_Req.limitedCapacityToDate</code>, <code>WrkCtrParmSchedule</code>, <code>ReqTransPoMarkSched</code> und <code>ReqPlanData_Sched.timeFenceFiniteCap</code>; deutsche Beschriftungen aus den Label-Ressourcen, Enum-Werte und das Haltbarkeitsverhalten aus dem Quellcode-Index. Wird der Bauplan umgesetzt, gehört das Ergebnis nach <code>docs/mandant-cai1.html</code>.
   </footer>
 
 </div>
