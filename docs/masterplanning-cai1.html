@@ -399,8 +399,9 @@
     font-variant-numeric: tabular-nums;
     padding-top: 0.15rem;
   }
-  .trap-body { display: flex; flex-direction: column; gap: 0.45rem; }
+  .trap-body { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
   .trap-body h3 { font-size: var(--step-0); }
+  .trap-body tbody th { white-space: normal; }
   .trap-body p { font-size: 0.92rem; color: var(--ink-soft); max-width: var(--measure); }
 
   /* ---------- Beweis-Block ---------- */
@@ -1155,6 +1156,28 @@
           <p>Seit 10.0.47 gibt es <em>(Vorschau) Gesperrte Transaktionen von der Planung ausschließen, wenn der Bestandsstatus keine Dimension der Disposition ist</em>, auch in 10.0.50 noch als Vorschau. Die Beschreibung passt genau auf die Gruppe <code>WMS</code>, das Feature wirkt aber nur mit der Planungsoptimierung. In CAI1 ist es aus und kann aus bleiben. Es nähme gesperrten Bestand und seine Gegenbuchung aus den <em>Nettoanforderungen</em>; laut Microsoft gelten Artikel mit sperrendem Status in der Planung ohnehin als fehlend und werden nachbeschafft.</p>
           <p>Zu beachten bleibt, welcher Status überhaupt sperrt: nur <code>SPERR</code>. <code>FREI</code> und <code>QS</code> sperren nicht, Ware in Prüfung zählt also voraussichtlich als verfügbar. Soll sie das nicht, gehört die Charge auf den Dispositionscode <code>GESPERRT</code>, der als einziger nicht in die Planung eingeht (<code>PDSNETTABLE = 0</code>). Auch abgelaufene Chargen werden über den Dispositionscode gesperrt, nicht über den Bestandsstatus: Der Plan rechnet mit Haltbarkeitsdaten, und beides zusammen kann den Bestand laut Microsoft doppelt abziehen.</p>
           <p class="why">Aus Einrichtung, Quellcode und Doku abgeleitet (30.12.2026), nicht durch einen Planungslauf geprüft.</p>
+        </div>
+      </div>
+      <div class="trap">
+        <div class="trap-n">14</div>
+        <div class="trap-body">
+          <h3>Gesperrten Bestand ohne Charge ausgrenzen</h3>
+          <p>Der Dispositionscode hängt an der Charge. In CAI1 sind alle Artikel chargengeführt; käme einer ohne Charge hinzu, bliebe der Bestandsstatus das Mittel. Steht an ihm <em>Sperrung von Lagerbestand</em> auf Ja (<code>mi=WHSInventStatus</code>), legt D365 zu jeder Menge mit diesem Status selbst eine Bestandssperrung ohne erwarteten Zugang an (<code>InventBlockingInventStatusSync</code>). Die Menge deckt keinen Bedarf. In den <em>Nettoanforderungen</em> bleiben Bestand und Gegenbuchung sichtbar und heben sich auf. Mit dem eingebauten Motor genügt das.</p>
+          <p>Soll der Bestand ganz aus der Planung verschwinden, gibt es drei Wege:</p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr><th>Weg</th><th>Wirkung</th><th>Einschränkung</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Vorschau-Feature aus Punkt 13</th><td>Bestand und Gegenbuchung entfallen</td><td>nur mit Planungsoptimierung; der Status darf keine Dispositionsdimension sein</td></tr>
+                <tr><th scope="row"><em>Disposition nach Dimensionen</em> für den Bestandsstatus</th><td>Jeder Status wird getrennt geplant, für sperrende entstehen keine Vorschläge</td><td>gilt für alle Artikel der Lagerdimensionsgruppe; Bedarf und Artikeldeckung müssen den richtigen Status tragen</td></tr>
+                <tr><th scope="row">Eigener Sperrlagerort, <em>Manuell</em> = Ja</th><td>Der Bestand liegt außerhalb der geplanten Lagerorte</td><td>Ware muss umgelagert werden; setzt Planung je Lagerort voraus</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Für Artikel ohne Bestandsstatus bleibt die manuelle Bestandssperrung (<code>mi=InventBlocking</code>). Dort muss <em>Erwartete Zugänge</em> aus sein, sonst plant das System die gesperrte Menge als künftigen Zugang wieder ein. Bei neuen Sperren ist die Option vorbelegt, auch bei solchen aus Qualitätsaufträgen.</p>
+          <p class="why">Aus Quellcode und Doku abgeleitet (30.12.2026), ebenfalls ohne Planungslauf.</p>
         </div>
       </div>
     </div>
